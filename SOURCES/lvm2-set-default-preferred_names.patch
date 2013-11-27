@@ -1,0 +1,20 @@
+ conf/example.conf.in | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/conf/example.conf.in b/conf/example.conf.in
+index 2032a81..0bd72f1 100644
+--- a/conf/example.conf.in
++++ b/conf/example.conf.in
+@@ -53,10 +53,10 @@ devices {
+     # same block device and the tools need to display a name for device,
+     # all the pathnames are matched against each item in the following
+     # list of regular expressions in turn and the first match is used.
+-    preferred_names = [ ]
++    # preferred_names = [ ]
+ 
+     # Try to avoid using undescriptive /dev/dm-N names, if present.
+-    # preferred_names = [ "^/dev/mpath/", "^/dev/mapper/mpath", "^/dev/[hs]d" ]
++    preferred_names = [ "^/dev/mpath/", "^/dev/mapper/mpath", "^/dev/[hs]d" ]
+ 
+     # A filter that tells LVM2 to only use a restricted set of devices.
+     # The filter consists of an array of regular expressions.  These
