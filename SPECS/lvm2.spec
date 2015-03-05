@@ -1,4 +1,4 @@
-%define device_mapper_version 1.02.84
+%define device_mapper_version 1.02.93
 
 %define enable_cache 1
 %define enable_cluster 1
@@ -15,10 +15,10 @@
 %define resource_agents_version 3.9.5-25
 %define dlm_version 3.99.1-1
 %define libselinux_version 1.30.19-4
-%define persistent_data_version 0.2.7-1
+%define persistent_data_version 0.3.2-1
 
 %if 0%{?rhel}
-  %ifnarch i686 x86_64
+  %ifnarch i686 x86_64 s390x
     %define enable_cluster 0
     %define enable_cmirror 0
   %endif
@@ -40,8 +40,8 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.105
-Release: 14%{?dist}
+Version: 2.02.115
+Release: 3%{?dist}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -50,17 +50,8 @@ Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-enable-lvmetad-by-default.patch
 Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
-Patch4: lvm2-2_02_106-upstream-with-cache-support.patch
-Patch5: lvm2-2_02_106-fix-incorrect-snapshot-calculation-of-cow-size.patch
-Patch6: lvm2-2_02_106-additional-lvmetad-fixes.patch
-Patch7: lvm2-2_02_106-cleanup-stray-warning-messages-for-cmirror.patch
-Patch8: lvm2-2_02_106-fix-dmeventd-logging-with-parallel-wait-processing.patch
-Patch9: lvm2-2_02_106-various-thin-fixes.patch
-Patch10: lvm2-2_02_106-enahnce-lvmetad-protocol-for-pvscan-to-lock-vg-properly-and-run-refresh-only-when-needed.patch
-Patch11: lvm2-2_02_106-cleanup-stray-warning-messages-for-cmirror-addendum.patch
-Patch12: lvm2-2_02_106-reinitialise-lvmcache-properly-on-fork-to-fix-premature-polldaemon-exit.patch
-Patch13: lvm2-2_02_106-fix-timeout-for-initial-lvmetad-scan-when-done-in-parallel.patch
-Patch14: lvm2-2_02_106-various-man-page-cleanups.patch
+Patch4: lvm2-remove-mpath-device-handling-from-udev-rules.patch
+Patch5: lvm2-2_02_116-fix-raid-image-splitting.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -77,6 +68,9 @@ BuildRequires: systemd-units
 %if %{enable_python}
 BuildRequires: python2-devel
 BuildRequires: python-setuptools
+%endif
+%if %{enable_thin}
+BuildRequires: device-mapper-persistent-data >= %{persistent_data_version}
 %endif
 Requires: %{name}-libs = %{epoch}:%{version}-%{release}
 Requires: bash >= %{bash_version}
@@ -102,17 +96,8 @@ or more physical volumes and creating one or more logical volumes
 %patch1 -p1 -b .preferred_names
 %patch2 -p1 -b .enable_lvmetad
 %patch3 -p1 -b .blkid_sublks_badcsum
-%patch4 -p1 -b .v106_upstream_cache
-%patch5 -p1 -b .snap_cow_size_calc
-%patch6 -p1 -b .lvmetad_fixes
-%patch7 -p1 -b .cmirror_messages
-%patch8 -p1 -b .dmeventd_parallel_wait
-%patch9 -p1 -b .thin_fixes
-%patch10 -p1 -b .pvscan_lvmetad
-%patch11 -p1 -b .cmirror_messages_addendum
-%patch12 -p1 -b .lvmcache_reinitialise
-%patch13 -p1 -b .initial_lvmetad_scan_timeout
-%patch14 -p1 -b .man_page_cleanups
+%patch4 -p1 -b .multipath
+%patch5 -p1 -b .raid_split
 
 %build
 %define _default_pid_dir /run
@@ -134,7 +119,7 @@ or more physical volumes and creating one or more logical volumes
 %endif
 
 %if %{enable_lvmetad}
-%define configure_lvmetad --enable-lvmetad --enable-udev-systemd-background-jobs
+%define configure_lvmetad --enable-lvmetad
 %endif
 
 %if %{enable_python}
@@ -237,6 +222,8 @@ rm -rf $RPM_BUILD_ROOT
 %{_sbindir}/vgscan
 %{_sbindir}/vgsplit
 %{_mandir}/man5/lvm.conf.5.gz
+%{_mandir}/man7/lvmcache.7.gz
+%{_mandir}/man7/lvmthin.7.gz
 %{_mandir}/man8/blkdeactivate.8.gz
 %{_mandir}/man8/fsadm.8.gz
 %{_mandir}/man8/lvchange.8.gz
@@ -245,6 +232,8 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man8/lvdisplay.8.gz
 %{_mandir}/man8/lvextend.8.gz
 %{_mandir}/man8/lvm.8.gz
+%{_mandir}/man8/lvm2-activation-generator.8.gz
+%{_mandir}/man8/lvm-dumpconfig.8.gz
 %{_mandir}/man8/lvmchange.8.gz
 %{_mandir}/man8/lvmconf.8.gz
 %{_mandir}/man8/lvmdiskscan.8.gz
@@ -294,13 +283,15 @@ rm -rf $RPM_BUILD_ROOT
 %ghost %{_sysconfdir}/lvm/cache/.cache
 %attr(644, -, -) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/lvm/lvm.conf
 %dir %{_sysconfdir}/lvm/profile
-%{_sysconfdir}/lvm/profile/default.profile
+%{_sysconfdir}/lvm/profile/command_profile_template.profile
+%{_sysconfdir}/lvm/profile/metadata_profile_template.profile
+%{_sysconfdir}/lvm/profile/thin-generic.profile
 %{_sysconfdir}/lvm/profile/thin-performance.profile
 %dir %{_sysconfdir}/lvm/backup
 %dir %{_sysconfdir}/lvm/cache
 %dir %{_sysconfdir}/lvm/archive
-%dir %{_default_locking_dir}
-%dir %{_default_run_dir}
+%ghost %dir %{_default_locking_dir}
+%ghost %dir %{_default_run_dir}
 %{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/blk-availability.service
 %{_unitdir}/lvm2-monitor.service
@@ -319,8 +310,8 @@ Summary: Development libraries and headers
 Group: Development/Libraries
 License: LGPLv2
 Requires: %{name} = %{epoch}:%{version}-%{release}
-Requires: device-mapper-devel >= %{epoch}:%{device_mapper_version}-%{release}
-Requires: device-mapper-event-devel >= %{epoch}:%{device_mapper_version}-%{release}
+Requires: device-mapper-devel = %{epoch}:%{device_mapper_version}-%{release}
+Requires: device-mapper-event-devel = %{epoch}:%{device_mapper_version}-%{release}
 Requires: pkgconfig
 
 %description devel
@@ -340,7 +331,7 @@ the lvm2 libraries.
 Summary: Shared libraries for lvm2
 License: LGPLv2
 Group: System Environment/Libraries
-Requires: device-mapper-event >= %{epoch}:%{device_mapper_version}-%{release}
+Requires: device-mapper-event = %{epoch}:%{device_mapper_version}-%{release}
 
 %description libs
 This package contains shared lvm2 libraries for applications.
@@ -388,7 +379,7 @@ logical volumes, physical volumes, and volume groups.
 
 ##############################################################################
 # Cluster subpackage
-# The OCF script to manage clvmd instance is part of resource-agents package.
+# The 'clvm' OCF script to manage clvmd instance is part of resource-agents.
 ##############################################################################
 %if %{enable_cluster}
 
@@ -396,8 +387,8 @@ logical volumes, physical volumes, and volume groups.
 Summary: Cluster extensions for userland logical volume management tools
 License: GPLv2
 Group: System Environment/Base
-Requires: lvm2 >= %{epoch}:%{version}-%{release}
-Requires(preun): device-mapper >= %{epoch}:%{device_mapper_version}
+Requires: lvm2 = %{epoch}:%{version}-%{release}
+Requires(preun): device-mapper = %{epoch}:%{device_mapper_version}
 Requires(preun): lvm2 >= 2.02
 Requires: corosync >= %{corosync_version}
 Requires: dlm >= %{dlm_version}
@@ -429,7 +420,7 @@ fi
 Summary: Additional files to support clustered LVM2 in standalone mode
 License: GPLv2
 Group: System Environment/Base
-Requires: lvm2-cluster >= %{epoch}:%{version}-%{release}
+Requires: lvm2-cluster = %{epoch}:%{version}-%{release}
 
 %description cluster-standalone
 
@@ -455,10 +446,10 @@ involvement (e.g. pacemaker).
 
 %endif
 
-#################################################################################
+###############################################################################
 # Cluster mirror subpackage
-# The OCF script to manage cmirrord instance is part of resource-agents package.
-#################################################################################
+# The 'clvm' OCF script to manage cmirrord instance is part of resource-agents.
+###############################################################################
 %if %{enable_cluster}
 %if %{enable_cmirror}
 
@@ -466,7 +457,7 @@ involvement (e.g. pacemaker).
 Summary: Daemon for device-mapper-based clustered mirrors
 Group: System Environment/Base
 Requires: corosync >= %{corosync_version}
-Requires: device-mapper >= %{epoch}:%{device_mapper_version}-%{release}
+Requires: device-mapper = %{epoch}:%{device_mapper_version}-%{release}
 Requires: resource-agents >= %{resource_agents_version}
 
 %description -n cmirror
@@ -675,6 +666,88 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Wed Jan 28 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-3
+- Preserve chunk size with repair and metadata swap of a thin pool.
+- Fix raid --splitmirror 1 functionality (2.02.112).
+- Fix tree preload to handle splitting raid images.
+
+* Thu Jan 22 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-2
+- Remove rules from 10-dm.rules which handle multipath, rules for handling
+  multipath devices are directly part of device-mapper-multipath package.
+
+* Wed Jan 21 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-1
+- Report segment types without monitoring support as undefined.
+- Support lvchange --errorwhenfull for thin pools.
+- Improve the processing and reporting of duplicate PVs.
+- Add support for lvcreate --errorwhenfull y|n for thin pools
+- Fix lvconvert --repair to honour resilience requirement for segmented RAID LV.
+- Also call lvscan --cache in dmeventd for mirror device update in lvmetad.
+- Filter out partitioned device-mapper devices as unsuitable for use as PVs.
+- Also notify lvmetad about filtered device if using pvscan --cache DevicePath.
+- Add report/compact_output to lvm.conf to enable/disable compact report output.
+- Rename lv_error_when_full reporting field to lv_when_full.
+- Reduce severity of ioctl error message when dmeventd waitevent is interrupted.
+- Report 'unknown version' when incompatible version numbers were not obtained.
+- Add dm_report_compact_fields to remove empty fields from report output.
+- Add BuildRequires: device-mapper-persistent-data for proper thin_check configuration.
+
+* Wed Jan 14 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.114-5
+- Report lv_health_status and health attribute also for thin pool.
+- Add lv_error_when_full reporting field.
+- Add support for lvcreate --errorwhenfull y|n for thin pools.
+- Report more info from thin pool status (out of data, metadata-ro, fail).
+- Support error_if_no_space for thin pool target.
+- Do not filter out snapshot origin LVs as unusable devices for an LVM stack.
+- Fix process_each_pv to match item by device not by its PV device name only.
+
+* Wed Jan 07 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.114-4
+- Fix incorrect rimage names when converting from mirror to raid1 LV (2.02.112).
+- Avoid excessive re-reading of metadata and related error messages in pvremove.
+- Check for cmirror availability during cluster mirror creation and activation.
+- Fix possible segfault when using cache_policy and cache_settings fields.
+- Fix reserved values recognition for cache_policy and cache_settings fields.
+
+* Wed Dec 17 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.114-3
+- Add cache_policy and cache_settings reporting fields.
+- Add missing recognition for --binary option with {pv,vg,lv}display -C.
+- Fix vgimportclone to notify lvmetad about changes done if lvmetad is used.
+- Fix vgimportclone to properly override config if it is missing in lvm.conf.
+- Fix automatic use of configure --enable-udev-systemd-background-jobs.
+- Correctly rename active split LV with -splitmirrors for raid1.
+- Still restrict mirror region size to power of 2 when VG extent size is not.
+- Fix segfault while using selection with regex and unbuffered reporting.
+- Remove unimplemented dm_report_set_output_selection from libdevmapper.h.
+
+* Mon Dec 01 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.114-2
+- Release socket in daemon_close and protocol string in daemon_open error path.
+- Add --cachepolicy and --cachesettings to lvcreate.
+- Fix regression when parsing /dev/mapper dir (2.02.112).
+- Fix typo in clvmd initscript causing CLVMD_STOP_TIMEOUT var to be ignored.
+
+* Wed Nov 26 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.113-1
+- Fix missing rounding to 64KB when estimating optimal thin pool chunk size.
+- Fix size in pvresize "Resizing to ..." verbose msg to show proper result size.
+- Add --cachepolicy and --cachesettings options to lvchange.
+- Validate that converted volume and specified pool volume differ in lvconvert.
+- Fix regression in vgscan --mknodes usage (2.02.112).
+- Respect --prefix when setting CLMVD_PATH configure (2.02.89).
+- Default to configure --enable-udev-systemd-background-jobs for systemd>=205.
+- Fix ignore_vg() to properly react on various vg_read errors (2.02.112).
+- Failed recovery returns FAILED_RECOVERY status flag for vg_read().
+- Exit with non-zero status code when pvck encounters a problem.
+- Fix clean_tree after activation/resume for cache target (2.02.112).
+- Fix memory corruption with sorting empty string lists (1.02.86).
+- Fix man dmsetup.8 syntax warning of Groff
+- Accept unquoted strings and / in place of {} when parsing configs.
+
+* Tue Nov 11 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.112-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
+* Mon Sep 29 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.111-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
 * Wed Mar 26 2014 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.105-14
 - Increase wait time for finishing initial lvmetad scan that's run in parallel.
 - Reinitialise lvmcache properly on fork to fix polldaemon exiting prematurely.
