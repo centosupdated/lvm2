@@ -41,7 +41,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.115
-Release: 3%{?dist}
+Release: 3%{?dist}.1
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -52,6 +52,7 @@ Patch2: lvm2-enable-lvmetad-by-default.patch
 Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
 Patch4: lvm2-remove-mpath-device-handling-from-udev-rules.patch
 Patch5: lvm2-2_02_116-fix-raid-image-splitting.patch
+Patch6: lvm2-2_02_116-fix-lvm2app-to-properly-handle-info-status-properties.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -98,6 +99,7 @@ or more physical volumes and creating one or more logical volumes
 %patch3 -p1 -b .blkid_sublks_badcsum
 %patch4 -p1 -b .multipath
 %patch5 -p1 -b .raid_split
+%patch6 -p1 -b .lvm2app_info_status
 
 %build
 %define _default_pid_dir /run
@@ -666,6 +668,10 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Mon May 18 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-3.el7_1.1
+- Fix lvm2app lvm_lv_get_property return value for fields with info/status ioctl.
+- Fix lvm2app regression in lvm_lv_get_attr causing unknown values (2.02.115).
+
 * Wed Jan 28 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-3
 - Preserve chunk size with repair and metadata swap of a thin pool.
 - Fix raid --splitmirror 1 functionality (2.02.112).
