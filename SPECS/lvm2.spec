@@ -1,9 +1,11 @@
-%define device_mapper_version 1.02.93
+%define device_mapper_version 1.02.107
 
 %define enable_cache 1
 %define enable_cluster 1
 %define enable_cmirror 1
 %define enable_lvmetad 1
+%define enable_lvmlockd 1
+%define enable_lvmpolld 1
 %define enable_python 1
 %define enable_thin 1
 
@@ -15,12 +17,21 @@
 %define resource_agents_version 3.9.5-25
 %define dlm_version 3.99.1-1
 %define libselinux_version 1.30.19-4
-%define persistent_data_version 0.3.2-1
+%define persistent_data_version 0.5.5-1
+%define sanlock_version 3.2.4-1
+
+%define enable_lockd_sanlock %{enable_lvmlockd}
+%define enable_lockd_dlm %{enable_lvmlockd}
 
 %if 0%{?rhel}
   %ifnarch i686 x86_64 s390x
     %define enable_cluster 0
     %define enable_cmirror 0
+    %define enable_lockd_dlm 0
+  %endif
+
+  %ifnarch x86_64 ppc64le ppc64 aarch64
+    %define enable_lockd_sanlock 0
   %endif
 %endif
 
@@ -40,19 +51,27 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.115
-Release: 3%{?dist}.1
+Version: 2.02.130
+Release: 5%{?dist}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
 Source0: ftp://sources.redhat.com/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-enable-lvmetad-by-default.patch
-Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
-Patch4: lvm2-remove-mpath-device-handling-from-udev-rules.patch
-Patch5: lvm2-2_02_116-fix-raid-image-splitting.patch
-Patch6: lvm2-2_02_116-fix-lvm2app-to-properly-handle-info-status-properties.patch
+Patch2: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
+Patch3: lvm2-remove-mpath-device-handling-from-udev-rules.patch
+Patch4: lvm2-lvmlockd-tech-preview-warning.patch
+Patch5: lvm2-2_02_131-standardise-error-paths.patch
+Patch6: lvm2-2_02_131-dmstats-fixups.patch
+Patch7: lvm2-2_02_131-ignore-persistent-cache-if-configuration-changed.patch
+Patch8: lvm2-2_02_131-fix-vg-metadata-comparison-failure-while-scanning-the-vg-for-lvmetad.patch
+Patch9: lvm2-2_02_131-swapping-of-lv-identifiers-handles-more-complex-lvs.patch
+Patch10: lvm2-2_02_131-do-not-check-for-full-thin-pool-when-activating-without-messages.patch
+Patch11: lvm2-2_02_131-disallow-usage-of-stripe-and-stripesize-when-creating-cache-pool.patch
+Patch12: lvm2-2_02_131-fix-vgimportclone-cache_dir-path-name.patch
+Patch13: lvm2-2_02_133-check-for-space-in-thin-pool-before-creating-new-thin.patch
+Patch14: lvm2-2_02_133-enforce-writethrough-mode-for-cleaner-policy.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -60,6 +79,8 @@ BuildRequires: ncurses-devel
 BuildRequires: readline-devel
 %if %{enable_cluster}
 BuildRequires: corosynclib-devel >= %{corosync_version}
+%endif
+%if %{enable_cluster} || %{enable_lockd_dlm}
 BuildRequires: dlm-devel >= %{dlm_version}
 %endif
 BuildRequires: module-init-tools
@@ -70,8 +91,11 @@ BuildRequires: systemd-units
 BuildRequires: python2-devel
 BuildRequires: python-setuptools
 %endif
-%if %{enable_thin}
+%if %{enable_thin} || %{enable_cache}
 BuildRequires: device-mapper-persistent-data >= %{persistent_data_version}
+%endif
+%if %{enable_lockd_sanlock}
+BuildRequires: sanlock-devel >= %{sanlock_version}
 %endif
 Requires: %{name}-libs = %{epoch}:%{version}-%{release}
 Requires: bash >= %{bash_version}
@@ -79,7 +103,7 @@ Requires(post): systemd-units >= %{systemd_version}
 Requires(preun): systemd-units >= %{systemd_version}
 Requires(postun): systemd-units >= %{systemd_version}
 Requires: module-init-tools
-%if %{enable_thin}
+%if %{enable_thin} || %{enable_cache}
 Requires: device-mapper-persistent-data >= %{persistent_data_version}
 %endif
 
@@ -95,11 +119,19 @@ or more physical volumes and creating one or more logical volumes
 %setup -q -n LVM2.%{version}
 %patch0 -p1 -b .rhel7
 %patch1 -p1 -b .preferred_names
-%patch2 -p1 -b .enable_lvmetad
-%patch3 -p1 -b .blkid_sublks_badcsum
-%patch4 -p1 -b .multipath
-%patch5 -p1 -b .raid_split
-%patch6 -p1 -b .lvm2app_info_status
+%patch2 -p1 -b .blkid_sublks_badcsum
+%patch3 -p1 -b .multipath
+%patch4 -p1 -b .lvmlockd_tech_preview
+%patch5 -p1 -b .error_paths
+%patch6 -p1 -b .dmstats_fixups
+%patch7 -p1 -b .persistent_cache_ignore
+%patch8 -p1 -b .lvmetad_rescan_vg_meta_comparison
+%patch9 -p1 -b .lv_swapping_complex
+%patch10 -p1 -b .thin_no_messages_no_check
+%patch11 -p1 -b .disallow_stripe_for_cache_pool
+%patch12 -p1 -b .vgimportclone_cache_dir
+%patch13 -p1 -b .check_for_thin_pool_space
+%patch14 -p1 -b .writethrough_cleaner_policy
 
 %build
 %define _default_pid_dir /run
@@ -117,19 +149,32 @@ or more physical volumes and creating one or more logical volumes
 %endif
 
 %if %{enable_thin}
-%define configure_thin --with-thin=internal --with-thin-check=%{_sbindir}/thin_check --with-thin-dump=%{_sbindir}/thin_dump --with-thin-repair=%{_sbindir}/thin_repair
+%define configure_thin --with-thin=internal
 %endif
 
 %if %{enable_lvmetad}
 %define configure_lvmetad --enable-lvmetad
 %endif
 
+%if %{enable_lockd_dlm}
+%define configure_lockd_dlm --enable-lockd-dlm
+%endif
+
+%if %{enable_lockd_sanlock}
+%define configure_lockd_sanlock --enable-lockd-sanlock
+%endif
+
+%if %{enable_lvmpolld}
+%define configure_lvmpolld --enable-lvmpolld
+%endif
+
 %if %{enable_python}
 %define configure_python --enable-python-bindings
 %endif
 
-%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache}
+%define configure_final --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock}
 
+%configure %{?configure_final}
 make %{?_smp_mflags}
 
 %install
@@ -145,15 +190,38 @@ rm -rf $RPM_BUILD_ROOT
 
 %post
 /sbin/ldconfig
-%systemd_post blk-availability.service lvm2-monitor.service
+%systemd_post lvm2-monitor.service
+if [ "$1" = "1" ] ; then
+	# enable and start lvm2-monitor.service on completely new installation only, not on upgrades
+	systemctl enable lvm2-monitor.service
+	systemctl start lvm2-monitor.service
+fi
 %if %{enable_lvmetad}
 %systemd_post lvm2-lvmetad.socket
+# lvm2-lvmetad.socket is always enabled and started and ready to serve if lvmetad is used
+# replace direct systemctl calls with systemd rpm macro once this is provided in the macro:
+# http://cgit.freedesktop.org/systemd/systemd/commit/?id=57ab2eabb8f92fad5239c7d4492e9c6e23ee0678
+systemctl enable lvm2-lvmetad.socket
+systemctl start lvm2-lvmetad.socket
+%endif
+
+%if %{enable_lvmpolld}
+%systemd_post lvm2-lvmpolld.socket
+# lvm2-lvmpolld socket is always enabled and started and ready to serve if lvmpolld is used
+# replace direct systemctl calls with systemd rpm macro once this is provided in the macro:
+# http://cgit.freedesktop.org/systemd/systemd/commit/?id=57ab2eabb8f92fad5239c7d4492e9c6e23ee0678
+systemctl enable lvm2-lvmpolld.socket
+systemctl start lvm2-lvmpolld.socket
 %endif
 
 %preun
-%systemd_preun blk-availability.service lvm2-monitor.service
+%systemd_preun lvm2-monitor.service
 %if %{enable_lvmetad}
 %systemd_preun lvm2-lvmetad.service lvm2-lvmetad.socket
+%endif
+
+%if %{enable_lvmpolld}
+%systemd_preun lvm2-lvmpolld.service lvm2-lvmpolld.socket
 %endif
 
 %postun
@@ -162,20 +230,35 @@ rm -rf $RPM_BUILD_ROOT
 %systemd_postun_with_restart lvm2-lvmetad.service
 %endif
 
+%if %{enable_lvmpolld}
+%systemd_postun_with_restart lvm2-lvmpolld.service
+%endif
+
+%triggerun -- %{name} < 2.02.86-2
+%{_bindir}/systemd-sysv-convert --save lvm2-monitor >/dev/null 2>&1 || :
+/bin/systemctl --no-reload enable lvm2-monitor.service > /dev/null 2>&1 || :
+/sbin/chkconfig --del lvm2-monitor > /dev/null 2>&1 || :
+/bin/systemctl try-restart lvm2-monitor.service > /dev/null 2>&1 || :
+
 %files
 %defattr(-,root,root,-)
-%doc COPYING COPYING.LIB INSTALL README VERSION WHATS_NEW
+%{!?_licensedir:%global license %%doc}
+%license COPYING COPYING.LIB
+%doc README VERSION WHATS_NEW
 %doc doc/lvm_fault_handling.txt
 
 # Main binaries
 %defattr(555,root,root,-)
-%{_sbindir}/blkdeactivate
 %{_sbindir}/fsadm
 %{_sbindir}/lvm
 %{_sbindir}/lvmconf
+%{_sbindir}/lvmconfig
 %{_sbindir}/lvmdump
 %if %{enable_lvmetad}
 %{_sbindir}/lvmetad
+%endif
+%if %{enable_lvmpolld}
+%{_sbindir}/lvmpolld
 %endif
 %{_sbindir}/vgimportclone
 
@@ -226,7 +309,7 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man5/lvm.conf.5.gz
 %{_mandir}/man7/lvmcache.7.gz
 %{_mandir}/man7/lvmthin.7.gz
-%{_mandir}/man8/blkdeactivate.8.gz
+%{_mandir}/man7/lvmsystemid.7.gz
 %{_mandir}/man8/fsadm.8.gz
 %{_mandir}/man8/lvchange.8.gz
 %{_mandir}/man8/lvconvert.8.gz
@@ -235,6 +318,8 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man8/lvextend.8.gz
 %{_mandir}/man8/lvm.8.gz
 %{_mandir}/man8/lvm2-activation-generator.8.gz
+%{_mandir}/man8/lvm-config.8.gz
+%{_mandir}/man8/lvmconfig.8.gz
 %{_mandir}/man8/lvm-dumpconfig.8.gz
 %{_mandir}/man8/lvmchange.8.gz
 %{_mandir}/man8/lvmconf.8.gz
@@ -281,27 +366,37 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man8/lvmetad.8.gz
 %{_udevdir}/69-dm-lvm-metad.rules
 %endif
-%dir %{_sysconfdir}/lvm
+%if %{enable_lvmpolld}
+%{_mandir}/man8/lvmpolld.8.gz
+%{_mandir}/man8/lvm-lvpoll.8.gz
+%endif
+%attr(755, -, -) %dir %{_sysconfdir}/lvm
 %ghost %{_sysconfdir}/lvm/cache/.cache
 %attr(644, -, -) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/lvm/lvm.conf
-%dir %{_sysconfdir}/lvm/profile
+%attr(644, -, -) %config(noreplace) %verify(not md5 mtime size) %{_sysconfdir}/lvm/lvmlocal.conf
+%attr(755, -, -) %dir %{_sysconfdir}/lvm/profile
 %{_sysconfdir}/lvm/profile/command_profile_template.profile
 %{_sysconfdir}/lvm/profile/metadata_profile_template.profile
 %{_sysconfdir}/lvm/profile/thin-generic.profile
 %{_sysconfdir}/lvm/profile/thin-performance.profile
-%dir %{_sysconfdir}/lvm/backup
-%dir %{_sysconfdir}/lvm/cache
-%dir %{_sysconfdir}/lvm/archive
+%{_sysconfdir}/lvm/profile/cache-mq.profile
+%{_sysconfdir}/lvm/profile/cache-smq.profile
+%attr(700, -, -) %dir %{_sysconfdir}/lvm/backup
+%attr(700, -, -) %dir %{_sysconfdir}/lvm/cache
+%attr(700, -, -) %dir %{_sysconfdir}/lvm/archive
 %ghost %dir %{_default_locking_dir}
 %ghost %dir %{_default_run_dir}
 %{_tmpfilesdir}/%{name}.conf
-%{_unitdir}/blk-availability.service
 %{_unitdir}/lvm2-monitor.service
 %attr(555, -, -) %{_prefix}/lib/systemd/system-generators/lvm2-activation-generator
 %if %{enable_lvmetad}
 %{_unitdir}/lvm2-lvmetad.socket
 %{_unitdir}/lvm2-lvmetad.service
 %{_unitdir}/lvm2-pvscan@.service
+%endif
+%if %{enable_lvmpolld}
+%{_unitdir}/lvm2-lvmpolld.socket
+%{_unitdir}/lvm2-lvmpolld.service
 %endif
 
 ##############################################################################
@@ -344,6 +439,8 @@ This package contains shared lvm2 libraries for applications.
 
 %files libs
 %defattr(555,root,root,-)
+%{!?_licensedir:%global license %%doc}
+%license COPYING.LIB
 %{_libdir}/liblvm2app.so.*
 %{_libdir}/liblvm2cmd.so.*
 %{_libdir}/libdevmapper-event-lvm2.so.*
@@ -376,6 +473,48 @@ logical volumes, physical volumes, and volume groups.
 
 %files python-libs
 %{python_sitearch}/*
+
+%endif
+
+##############################################################################
+# LVM locking daemon
+##############################################################################
+%if %{enable_lockd_dlm} || %{enable_lockd_sanlock}
+%package lockd
+Summary: LVM locking daemon
+Group: System Environment/Base
+Requires: lvm2 = %{epoch}:%{version}-%{release}
+%if %{enable_lockd_dlm}
+Requires: dlm-lib >= %{dlm_version}
+%endif
+%if %{enable_lockd_sanlock}
+Requires: sanlock-lib >= %{sanlock_version}
+%endif
+Requires(post): systemd-units >= %{systemd_version}
+Requires(preun): systemd-units >= %{systemd_version}
+Requires(postun): systemd-units >= %{systemd_version}
+
+%description lockd
+
+LVM commands use lvmlockd to coordinate access to shared storage.
+
+%post lockd
+%systemd_post lvm2-lvmlockd.service lvm2-lvmlocking.service
+
+%preun lockd
+%systemd_preun lvm2-lvmlockd.service lvm2-lvmlocking.service
+
+%postun lockd
+%systemd_postun lvm2-lvmlockd.service lvm2-lvmlocking.service
+
+%files lockd
+%defattr(444,root,root,-)
+%%attr(555, -, -) %{_sbindir}/lvmlockd
+%%attr(555, -, -) %{_sbindir}/lvmlockctl
+%{_mandir}/man8/lvmlockd.8.gz
+%{_mandir}/man8/lvmlockctl.8.gz
+%{_unitdir}/lvm2-lvmlockd.service
+%{_unitdir}/lvm2-lvmlocking.service
 
 %endif
 
@@ -527,6 +666,9 @@ is not used as the system init process.
 %if %{enable_lvmetad}
 %{_sysconfdir}/rc.d/init.d/lvm2-lvmetad
 %endif
+%if %{enable_lvmpolld}
+%{_sysconfdir}/rc.d/init.d/lvm2-lvmpolld
+%endif
 
 ##############################################################################
 # Device-mapper subpackages
@@ -549,16 +691,27 @@ Conflicts: dracut < %{dracut_version}
 This package contains the supporting userspace utility, dmsetup,
 for the kernel device-mapper.
 
+%post -n device-mapper
+%systemd_post blk-availability.service
+
+%preun -n device-mapper
+%systemd_preun blk-availability.service
+
 %files -n device-mapper
 %defattr(-,root,root,-)
 %doc COPYING COPYING.LIB WHATS_NEW_DM VERSION_DM README INSTALL
 %doc udev/12-dm-permissions.rules
 %defattr(444,root,root,-)
 %attr(555, -, -) %{_sbindir}/dmsetup
+%attr(555, -, -) %{_sbindir}/blkdeactivate
+%{_sbindir}/dmstats
 %{_mandir}/man8/dmsetup.8.gz
+%{_mandir}/man8/dmstats.8.gz
+%{_mandir}/man8/blkdeactivate.8.gz
 %{_udevdir}/10-dm.rules
 %{_udevdir}/13-dm-disk.rules
 %{_udevdir}/95-dm-notify.rules
+%{_unitdir}/blk-availability.service
 
 %package -n device-mapper-devel
 Summary: Development libraries and headers for device-mapper
@@ -596,6 +749,8 @@ This package contains the device-mapper shared library, libdevmapper.
 
 %files -n device-mapper-libs
 %defattr(555,root,root,-)
+%{!?_licensedir:%global license %%doc}
+%license COPYING COPYING.LIB
 %{_libdir}/libdevmapper.so.*
 
 %package -n device-mapper-event
@@ -615,6 +770,11 @@ of device-mapper devices.
 
 %post -n device-mapper-event
 %systemd_post dm-event.socket
+# dm-event.socket is always enabled and started and ready to serve if dmeventd is used
+# replace direct systemctl calls with systemd rpm macro once this is provided in the macro:
+# http://cgit.freedesktop.org/systemd/systemd/commit/?id=57ab2eabb8f92fad5239c7d4492e9c6e23ee0678
+systemctl enable dm-event.socket
+systemctl start dm-event.socket
 if [ -e %{_default_pid_dir}/dmeventd.pid ]; then
 	%{_sbindir}/dmeventd -R || echo "Failed to restart dmeventd daemon. Please, try manual restart."
 fi
@@ -646,6 +806,8 @@ libdevmapper-event.
 
 %files -n device-mapper-event-libs
 %defattr(555,root,root,-)
+%{!?_licensedir:%global license %%doc}
+%license COPYING.LIB
 %{_libdir}/libdevmapper-event.so.*
 
 %package -n device-mapper-event-devel
@@ -668,9 +830,147 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
-* Mon May 18 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-3.el7_1.1
-- Fix lvm2app lvm_lv_get_property return value for fields with info/status ioctl.
-- Fix lvm2app regression in lvm_lv_get_attr causing unknown values (2.02.115).
+* Wed Oct 14 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5
+- Fixup /etc/lvm/archive ownership.
+
+* Wed Oct 14 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-4
+- Reinstate /etc/lvm dir content permissions after change in defaults.
+
+* Wed Oct 14 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-3
+- Enforce writethrough mode for cleaner policy.
+- Check for enough space in thin-pool in command before creating new thin.
+
+* Tue Sep 15 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-2
+- Fix vgimportclone cache_dir path name (2.02.115).
+- Disallow usage of --stripe and --stripesize when creating cache pool.
+- Swapping of LV identifiers handles more complex LVs.
+- Fix VG metadata comparison failure while scanning the VG for lvmetad.
+- Ignore persistent cache if configuration changed. (2.02.127)
+- Do not check for full thin pool when activating without messages (1.02.107).
+
+* Wed Sep 09 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-1
+- Fix use of uninitialized device status if reading outdated .cache record.
+- Restore support for --monitor option in lvcreate (2.02.112).
+- Read thin-pool data and metadata percent without flush.
+- Detect blocked thin-pool and avoid scanning their thin volumes.
+- Check if dm device is usable before checking its size (2.02.116).
+- Extend parsing of cache_check version in configure.
+- Make lvpoll error messages visible in lvmpolld's stderr and in syslog.
+- Add 'make install_full_man' to install all man pages regardless of config.
+- Parse thin-pool status with one single routine internally.
+- Add --histogram to select default histogram fields for list and report.
+- Add report fields for displaying latency histogram configuration and data.
+- Add dmstats --bounds to specify histogram boundaries for a new region.
+- Add dm_histogram_to_string() to format histogram data in string form.
+- Add public methods to libdm to access numerical histogram config and data.
+- Parse and store histogram data in dm_stats_list() and dm_stats_populate().
+- Add an argument to specify histogram bounds to dm_stats_create_region().
+- Add dm_histogram_bounds_from_{string,uint64_t}() to parse histogram bounds.
+- Add dm_histogram handle type to represent a latency histogram and its bounds.
+
+* Wed Sep 02 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.129-2
+- Reinstate dm_task_get_info@Base to libdevmapper exports. (1.02.106)
+
+* Mon Aug 31 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.129-1
+- Drop error message when vgdisplay encounters an exported VG. (2.02.27)
+- Fix shared library generation to stop exporting internal functions.(2.02.120)
+- Accept --cachemode with lvconvert.
+- Fix and improve reporting properties of cache-pool.
+- Enable usage of --cachepolicy and --cachesetting with lvconvert.
+- Don't allow to reduce size of thin-pool metadata.
+- Fix debug buffer overflows in cmirrord logging.
+- Add --foreground and --help to cmirrord.
+- Add 'precise' column to statistics reports.
+- Add --precise switch to 'dmstats create' to request nanosecond counters.
+- Add precise argument to dm_stats_create_region().
+- Add support to libdm-stats for precise_timestamps
+- Fix devmapper.pc pkgconfig file to declare -lrt dependency properly.
+
+* Tue Aug 18 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.128-1
+- Allocation setting cache_pool_cachemode is replaced by cache_mode.
+- Don't attempt to close config file that couldn't be opened.
+- Check for valid cache mode in validation of cache segment.
+- Change internal interface handling cache mode and policy.
+- When no cache policy specified, prefer smq (if available) over mq.
+- Add demo cache-mq and cache-smq profiles.
+- Add cmd profilable allocation/cache_policy,cache_settings,cache_mode.
+- Require cache_check 0.5.4 for use of --clear-needs-check-flag.
+- Fix lvmetad udev rules to not override SYSTEMD_WANTS, add the service instead.
+- Fix 'dmstats list -o all' segfault.
+- Separate dmstats statistics fields from region information fields.
+- Add interval and interval_ns fields to dmstats reports.
+- Do not include internal glibc headers in libdm-timestamp.c (1.02.104)
+- Exit immediately if no device is supplied to dmsetup wipe_table.
+- Suppress dmsetup report headings when no data is output. (1.02.104)
+- Adjust dmsetup usage/help output selection to match command invoked.
+- Fix dmsetup -o all to select correct fields in splitname report.
+- Restructure internal dmsetup argument handling across all commands.
+- Add dm_report_is_empty() to indicate there is no data awaiting output.
+- Add more arg validation for dm_tree_node_add_cache_target().
+- Add --alldevices switch to replace use of --force for stats create / delete.
+
+* Mon Aug 10 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.127-1
+- Do not init filters, locking, lvmetad, lvmpolld if command doesn't use it.
+- Order fields in struct cmd_context more logically.
+- Add lock_type to lvmcache VG summary and info structs.
+- Fix regression in cache causing some PVs to bypass filters (2.02.105).
+- Make configure --enable-realtime the default now.
+- Add dmstats.8 man page.
+- Add dmstats --segments switch to create one region per device segment.
+- Add dmstats --regionid, --allregions to specify a single / all stats regions.
+- Add dmstats --allprograms for stats commands that filter by program ID.
+- Add dmstats --auxdata and --programid args to specify aux data and program ID.
+- Add report stats sub-command to provide repeating stats reports.
+- Add clear, delete, list, and print stats sub-commands.
+- Add create stats sub-command and --start, --length, --areas and --areasize.
+- Recognize 'dmstats' as an alias for 'dmsetup stats' when run with this name.
+- Add a 'stats' command to dmsetup to configure, manage and report stats data.
+- Add statistics fields to dmsetup -o.
+- Add libdm-stats library to allow management of device-mapper statistics.
+- Add --nosuffix to suppress dmsetup unit suffixes in report output.
+- Add --units to control dmsetup report field output units.
+- Add support to redisplay column headings for repeating column reports.
+- Fix report header and row resource leaks.
+- Report timestamps of ioctls with dmsetup -vvv.
+- Recognize report field name variants without any underscores too.
+- Add dmsetup --interval and --count to repeat reports at specified intervals.
+- Add dm_timestamp functions to libdevmapper.
+- Recognise vg/lv name format in dmsetup.
+- Move size display code to libdevmapper as dm_size_to_string.
+
+* Tue Jul 28 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.126-1
+- Fix long option hyphen removal. (2.02.122)
+- Fix clvmd freeze if client disappears without first releasing its locks.
+- Fix lvconvert segfaults while performing snapshots merge.
+- Ignore errors during detection if use_blkid_wiping=1 and --force is used.
+- Recognise DM_ABORT_ON_INTERNAL_ERRORS env var override in lvm logging fn.
+- Fix alloc segfault when extending LV with fewer stripes than in first seg.
+- Fix handling of cache policy name.
+- Set cache policy before with the first lvm2 cache pool metadata commit.
+- Fix detection of thin-pool overprovisioning (2.02.124).
+- Fix lvmpolld segfaults on 32 bit architectures.
+- Add lvmlockd lock_args validation to vg_validate.
+- Fix ignored --startstopservices option if running lvmconf with systemd.
+- Hide sanlock LVs when processing LVs in VG unless named or --all used.
+- Introduce libdevmapper wrappers for all malloc-related functions.
+
+* Fri Jul 10 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.125-2
+- lvm2-lockd subpackage requires dlm-lib or sanlock-lib or both
+  based on which support is compiled in.
+- lvm2-lockd subpackage requires dlm-lib instead of former dlm
+  for lvmlockd daemon with dlm support.
+
+* Tue Jul 07 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.125-1
+- Fix getline memory usage in lvmpolld.
+- Add support --clear-needs-check-flag for cache_check of cache pool metadata.
+- Add lvmetactl for developer use only.
+- Rename global/lock_retries to lvmlockd_retries.
+- Replace --enable-lvmlockd by --enable-lockd-sanlock and --enable-lockd-dlm.
+
+* Mon Jul 06 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.124-1
+- Add lvm2-lockd subpackage with technical preview of lvm locking daemon.
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
 
 * Wed Jan 28 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.115-3
 - Preserve chunk size with repair and metadata swap of a thin pool.
