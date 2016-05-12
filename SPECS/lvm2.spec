@@ -52,7 +52,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.130
-Release: 5%{?dist}.1
+Release: 5%{?dist}.2
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -73,6 +73,7 @@ Patch12: lvm2-2_02_131-fix-vgimportclone-cache_dir-path-name.patch
 Patch13: lvm2-2_02_133-check-for-space-in-thin-pool-before-creating-new-thin.patch
 Patch14: lvm2-2_02_133-enforce-writethrough-mode-for-cleaner-policy.patch
 Patch15: lvm2-2_02_135-fix-resize-of-full-thin-pool-causing-data-loss.patch
+Patch16: lvm2-2_02_142-do-not-check-for-suspended-devices-if-scanning-for-lvmetad-update.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -134,6 +135,7 @@ or more physical volumes and creating one or more logical volumes
 %patch13 -p1 -b .check_for_thin_pool_space
 %patch14 -p1 -b .writethrough_cleaner_policy
 %patch15 -p1 -b .thin_pool_resize_data_loss
+%patch16 -p1 -b .susp_devs_lvmetad_update
 
 %build
 %define _default_pid_dir /run
@@ -832,6 +834,9 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Thu Mar 24 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.2
+- Do not check for suspended devices if scanning for lvmetad update.
+
 * Tue Dec 01 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.1
 - Fix possible data loss caused by lost buffered writes during thin pool
   resize after reaching its capacity.
