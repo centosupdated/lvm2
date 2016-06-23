@@ -52,7 +52,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.130
-Release: 5%{?dist}.2
+Release: 5%{?dist}.4
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -74,6 +74,8 @@ Patch13: lvm2-2_02_133-check-for-space-in-thin-pool-before-creating-new-thin.pat
 Patch14: lvm2-2_02_133-enforce-writethrough-mode-for-cleaner-policy.patch
 Patch15: lvm2-2_02_135-fix-resize-of-full-thin-pool-causing-data-loss.patch
 Patch16: lvm2-2_02_142-do-not-check-for-suspended-devices-if-scanning-for-lvmetad-update.patch
+Patch17: lvm2-2_02_140-restore-background-polling-processing-during-auto-activation.patch
+Patch18: lvm2-2_02_155-fix-flushing-for-mirror-target.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -136,6 +138,8 @@ or more physical volumes and creating one or more logical volumes
 %patch14 -p1 -b .writethrough_cleaner_policy
 %patch15 -p1 -b .thin_pool_resize_data_loss
 %patch16 -p1 -b .susp_devs_lvmetad_update
+%patch17 -p1 -b .background_polling_auto_activation
+%patch18 -p1 -b .flushing_mirror
 
 %build
 %define _default_pid_dir /run
@@ -834,6 +838,12 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Thu Jun 09 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.4
+- Fix flushing for mirror target.
+
+* Tue May 03 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.3
+- Restore background polling processing during auto-activation (2.02.119).
+
 * Thu Mar 24 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.2
 - Do not check for suspended devices if scanning for lvmetad update.
 
