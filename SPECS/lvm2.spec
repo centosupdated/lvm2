@@ -1,49 +1,48 @@
-%define device_mapper_version 1.02.107
+%global device_mapper_version 1.02.135
 
-%define enable_cache 1
-%define enable_cluster 1
-%define enable_cmirror 1
-%define enable_lvmetad 1
-%define enable_lvmlockd 1
-%define enable_lvmpolld 1
-%define enable_python 1
-%define enable_thin 1
+%global enable_cache 1
+%global enable_cluster 1
+%global enable_cmirror 1
+%global enable_lvmetad 1
+%global enable_lvmlockd 1
+%global enable_lvmpolld 1
+%global enable_python 1
+%global enable_thin 1
 
-%define systemd_version 189-3
-%define dracut_version 002-18
-%define util_linux_version 2.23
-%define bash_version 4.0
-%define corosync_version 1.99.9-1
-%define resource_agents_version 3.9.5-25
-%define dlm_version 3.99.1-1
-%define libselinux_version 1.30.19-4
-%define persistent_data_version 0.5.5-1
-%define sanlock_version 3.2.4-1
+%global systemd_version 189-3
+%global dracut_version 002-18
+%global util_linux_version 2.23
+%global bash_version 4.0
+%global corosync_version 1.99.9-1
+%global resource_agents_version 3.9.5-25
+%global dlm_version 3.99.1-1
+%global libselinux_version 1.30.19-4
+%global persistent_data_version 0.6.3-1
+%global sanlock_version 3.3.0-1
 
-%define enable_lockd_sanlock %{enable_lvmlockd}
-%define enable_lockd_dlm %{enable_lvmlockd}
+%global enable_lockd_sanlock %{enable_lvmlockd}
+%global enable_lockd_dlm %{enable_lvmlockd}
 
 %if 0%{?rhel}
   %ifnarch i686 x86_64 s390x
-    %define enable_cluster 0
-    %define enable_cmirror 0
-    %define enable_lockd_dlm 0
+    %global enable_cluster 0
+    %global enable_cmirror 0
+    %global enable_lockd_dlm 0
   %endif
 
   %ifnarch x86_64 ppc64le ppc64 aarch64
-    %define enable_lockd_sanlock 0
+    %global enable_lockd_sanlock 0
   %endif
 %endif
 
 %if %{enable_cluster}
-  %define configure_cluster --with-cluster=internal --with-clvmd=corosync
+  %global configure_cluster --with-cluster=internal --with-clvmd=corosync
   %if %{enable_cmirror}
-    %define configure_cmirror --enable-cmirrord
+    %global configure_cmirror --enable-cmirrord
   %endif
 %else
-    %define configure_cluster --with-cluster=internal --with-clvmd=none
+    %global configure_cluster --with-cluster=internal --with-clvmd=none
 %endif
-
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper 
 # versions are increased together.
@@ -51,8 +50,8 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.130
-Release: 5%{?dist}.5
+Version: 2.02.166
+Release: 1%{?dist}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -60,23 +59,9 @@ Source0: ftp://sources.redhat.com/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
-Patch3: lvm2-remove-mpath-device-handling-from-udev-rules.patch
-Patch4: lvm2-lvmlockd-tech-preview-warning.patch
-Patch5: lvm2-2_02_131-standardise-error-paths.patch
-Patch6: lvm2-2_02_131-dmstats-fixups.patch
-Patch7: lvm2-2_02_131-ignore-persistent-cache-if-configuration-changed.patch
-Patch8: lvm2-2_02_131-fix-vg-metadata-comparison-failure-while-scanning-the-vg-for-lvmetad.patch
-Patch9: lvm2-2_02_131-swapping-of-lv-identifiers-handles-more-complex-lvs.patch
-Patch10: lvm2-2_02_131-do-not-check-for-full-thin-pool-when-activating-without-messages.patch
-Patch11: lvm2-2_02_131-disallow-usage-of-stripe-and-stripesize-when-creating-cache-pool.patch
-Patch12: lvm2-2_02_131-fix-vgimportclone-cache_dir-path-name.patch
-Patch13: lvm2-2_02_133-check-for-space-in-thin-pool-before-creating-new-thin.patch
-Patch14: lvm2-2_02_133-enforce-writethrough-mode-for-cleaner-policy.patch
-Patch15: lvm2-2_02_135-fix-resize-of-full-thin-pool-causing-data-loss.patch
-Patch16: lvm2-2_02_142-do-not-check-for-suspended-devices-if-scanning-for-lvmetad-update.patch
-Patch17: lvm2-2_02_140-restore-background-polling-processing-during-auto-activation.patch
-Patch18: lvm2-2_02_155-fix-flushing-for-mirror-target.patch
-Patch19: lvm2-2_02_131-fix-devices-filter-to-be-applied-before-disk-accessing-filters.patch
+Patch3: lvm2-default-allow-changes-with-duplicate-pvs.patch
+Patch4: lvm2-revert-fix-for-lvconvert-repair-for-raid-lvs.patch
+Patch5: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -125,66 +110,51 @@ or more physical volumes and creating one or more logical volumes
 %patch0 -p1 -b .rhel7
 %patch1 -p1 -b .preferred_names
 %patch2 -p1 -b .blkid_sublks_badcsum
-%patch3 -p1 -b .multipath
-%patch4 -p1 -b .lvmlockd_tech_preview
-%patch5 -p1 -b .error_paths
-%patch6 -p1 -b .dmstats_fixups
-%patch7 -p1 -b .persistent_cache_ignore
-%patch8 -p1 -b .lvmetad_rescan_vg_meta_comparison
-%patch9 -p1 -b .lv_swapping_complex
-%patch10 -p1 -b .thin_no_messages_no_check
-%patch11 -p1 -b .disallow_stripe_for_cache_pool
-%patch12 -p1 -b .vgimportclone_cache_dir
-%patch13 -p1 -b .check_for_thin_pool_space
-%patch14 -p1 -b .writethrough_cleaner_policy
-%patch15 -p1 -b .thin_pool_resize_data_loss
-%patch16 -p1 -b .susp_devs_lvmetad_update
-%patch17 -p1 -b .background_polling_auto_activation
-%patch18 -p1 -b .flushing_mirror
-%patch19 -p1 -b .fix_filter_order
+%patch3 -p1 -b .default_allow_dup
+%patch4 -p1 -b .lvconvert_repair_raid
+%patch5 -p1 -b .lvconvert_disable_thin_pool_to_raid
 
 %build
-%define _default_pid_dir /run
-%define _default_dm_run_dir /run
-%define _default_run_dir /run/lvm
-%define _default_locking_dir /run/lock/lvm
+%global _default_pid_dir /run
+%global _default_dm_run_dir /run
+%global _default_run_dir /run/lvm
+%global _default_locking_dir /run/lock/lvm
 
-%define _udevdir %{_prefix}/lib/udev/rules.d
-%define _tmpfilesdir %{_prefix}/lib/tmpfiles.d
+%global _udevdir %{_prefix}/lib/udev/rules.d
+%global _tmpfilesdir %{_prefix}/lib/tmpfiles.d
 
-%define configure_udev --with-udevdir=%{_udevdir} --enable-udev_sync
+%global configure_udev --with-udevdir=%{_udevdir} --enable-udev_sync
 
 %if %{enable_cache}
-%define configure_cache --with-cache=internal
+%global configure_cache --with-cache=internal
 %endif
 
 %if %{enable_thin}
-%define configure_thin --with-thin=internal
+%global configure_thin --with-thin=internal
 %endif
 
 %if %{enable_lvmetad}
-%define configure_lvmetad --enable-lvmetad
+%global configure_lvmetad --enable-lvmetad
 %endif
 
 %if %{enable_lockd_dlm}
-%define configure_lockd_dlm --enable-lockd-dlm
+%global configure_lockd_dlm --enable-lockd-dlm
 %endif
 
 %if %{enable_lockd_sanlock}
-%define configure_lockd_sanlock --enable-lockd-sanlock
+%global configure_lockd_sanlock --enable-lockd-sanlock
 %endif
 
 %if %{enable_lvmpolld}
-%define configure_lvmpolld --enable-lvmpolld
+%global configure_lvmpolld --enable-lvmpolld
 %endif
 
 %if %{enable_python}
-%define configure_python --enable-python-bindings
+%global configure_python --enable-python2-bindings
 %endif
 
-%define configure_final --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock}
+%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock}
 
-%configure %{?configure_final}
 make %{?_smp_mflags}
 
 %install
@@ -270,7 +240,6 @@ systemctl start lvm2-lvmpolld.socket
 %if %{enable_lvmpolld}
 %{_sbindir}/lvmpolld
 %endif
-%{_sbindir}/vgimportclone
 
 # Other files
 %defattr(444,root,root,-)
@@ -308,6 +277,7 @@ systemctl start lvm2-lvmpolld.socket
 %{_sbindir}/vgexport
 %{_sbindir}/vgextend
 %{_sbindir}/vgimport
+%{_sbindir}/vgimportclone
 %{_sbindir}/vgmerge
 %{_sbindir}/vgmknodes
 %{_sbindir}/vgreduce
@@ -318,6 +288,8 @@ systemctl start lvm2-lvmpolld.socket
 %{_sbindir}/vgsplit
 %{_mandir}/man5/lvm.conf.5.gz
 %{_mandir}/man7/lvmcache.7.gz
+%{_mandir}/man7/lvmraid.7.gz
+%{_mandir}/man7/lvmreport.7.gz
 %{_mandir}/man7/lvmthin.7.gz
 %{_mandir}/man7/lvmsystemid.7.gz
 %{_mandir}/man8/fsadm.8.gz
@@ -335,6 +307,7 @@ systemctl start lvm2-lvmpolld.socket
 %{_mandir}/man8/lvmconf.8.gz
 %{_mandir}/man8/lvmdiskscan.8.gz
 %{_mandir}/man8/lvmdump.8.gz
+%{_mandir}/man8/lvm-fullreport.8.gz
 %{_mandir}/man8/lvmsadc.8.gz
 %{_mandir}/man8/lvmsar.8.gz
 %{_mandir}/man8/lvreduce.8.gz
@@ -391,6 +364,7 @@ systemctl start lvm2-lvmpolld.socket
 %{_sysconfdir}/lvm/profile/thin-performance.profile
 %{_sysconfdir}/lvm/profile/cache-mq.profile
 %{_sysconfdir}/lvm/profile/cache-smq.profile
+%{_sysconfdir}/lvm/profile/lvmdbusd.profile
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/backup
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/cache
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/archive
@@ -494,11 +468,11 @@ logical volumes, physical volumes, and volume groups.
 Summary: LVM locking daemon
 Group: System Environment/Base
 Requires: lvm2 = %{epoch}:%{version}-%{release}
-%if %{enable_lockd_dlm}
-Requires: dlm-lib >= %{dlm_version}
-%endif
 %if %{enable_lockd_sanlock}
 Requires: sanlock-lib >= %{sanlock_version}
+%endif
+%if %{enable_lockd_dlm}
+Requires: dlm-lib >= %{dlm_version}
 %endif
 Requires(post): systemd-units >= %{systemd_version}
 Requires(preun): systemd-units >= %{systemd_version}
@@ -686,7 +660,6 @@ is not used as the system init process.
 %package -n device-mapper
 Summary: Device mapper utility
 Version: %{device_mapper_version}
-Release: %{release}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/dm
@@ -726,7 +699,6 @@ for the kernel device-mapper.
 %package -n device-mapper-devel
 Summary: Development libraries and headers for device-mapper
 Version: %{device_mapper_version}
-Release: %{release}
 License: LGPLv2
 Group: Development/Libraries
 Requires: device-mapper = %{epoch}:%{device_mapper_version}-%{release}
@@ -745,7 +717,6 @@ the device-mapper libraries.
 %package -n device-mapper-libs
 Summary: Device-mapper shared library
 Version: %{device_mapper_version}
-Release: %{release}
 License: LGPLv2
 Group: System Environment/Libraries
 Requires: device-mapper = %{epoch}:%{device_mapper_version}-%{release}
@@ -767,7 +738,11 @@ This package contains the device-mapper shared library, libdevmapper.
 Summary: Device-mapper event daemon
 Group: System Environment/Base
 Version: %{device_mapper_version}
-Release: %{release}
+# Older lvm2 versions had incorrect dependency on device-mapper-event
+# package where lvm2-libs had "Requires: device-mapper-event >="
+# instead of "Requires: device-mapper-event =". This was fixed in
+# lvm2-2.02.111-1 and later.
+Conflicts: lvm2-libs < 7:2.02.111
 Requires: device-mapper = %{epoch}:%{device_mapper_version}-%{release}
 Requires: device-mapper-event-libs = %{epoch}:%{device_mapper_version}-%{release}
 Requires(post): systemd-units
@@ -802,7 +777,6 @@ fi
 %package -n device-mapper-event-libs
 Summary: Device-mapper event daemon shared library
 Version: %{device_mapper_version}
-Release: %{release}
 License: LGPLv2
 Group: System Environment/Libraries
 
@@ -823,7 +797,6 @@ libdevmapper-event.
 %package -n device-mapper-event-devel
 Summary: Development libraries and headers for the device-mapper event daemon
 Version: %{device_mapper_version}
-Release: %{release}
 License: LGPLv2
 Group: Development/Libraries
 Requires: device-mapper-event = %{epoch}:%{device_mapper_version}-%{release}
@@ -840,21 +813,134 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
-* Tue Jun 14 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.5
-- Fix devices/filter to be applied before disk-accessing filters. (2.02.112)
+* Wed Sep 28 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1
+- Disable lvconvert of thin pool to raid while active.
+- Use dm_config_parse_without_dup_node_check() to speedup metadata reading.
+- Fix lvm2-activation-generator to read all LVM2 config sources. (2.02.155)
+- Fix man entry for dmsetup status.
+- Introduce new dm_config_parse_without_dup_node_check().
 
-* Thu Jun 09 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.4
-- Fix flushing for mirror target.
+* Thu Sep 22 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.165-4
+- Revert lvconvert --repair fix for RAID LVs.
 
-* Tue May 03 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.3
-- Restore background polling processing during auto-activation (2.02.119).
+* Wed Sep 21 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.165-3
+- Fix lvchange --discard|--zero for active thin-pool.
+- Fix lvconvert --repair regression for RAID LVs.
+- Always specify snapshot cow LV for monitoring not internal LV. (2.02.165)
+- Ensure memory allocated internally for --filemap histogram bounds are freed.
+- Fix missing display of last created dmstats file map.
+- Use --alloc normal for mirror logs even if the mimages were stricter.
+- Fix reported origin lv field for cache volumes. (2.02.133)
+- Fix lock-holder device for thin pool with inactive thin volumes.
+- Enforce 4MiB or 25% metadata free space for thin pool operations.
+- Fix lvmetad metadata validation when rescanning VG.
 
-* Thu Mar 24 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.2
-- Do not check for suspended devices if scanning for lvmetad update.
+* Wed Sep 14 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.165-2
+- Fix possible NULL pointer dereference when checking for monitoring.
+- Add lvmreport(7) man page.
+- Report 0% as dirty (copy%) for cache without any used block.
+- Fix lvm2api reporting of cache data and metadata percent.
+- Restore reporting of metadata usage for cache volumes (2.02.155).
 
-* Tue Dec 01 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5.el7_2.1
-- Fix possible data loss caused by lost buffered writes during thin pool
-  resize after reaching its capacity.
+* Wed Sep 07 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.165-1
+- Support raid scrubbing on cache origin LV.
+- Add lvmraid(7) man page.
+- Use udev db to check for mpath components before running pvscan for lvmetad.
+- Improve explanation of udev fallback in libdevmapper.h.
+
+* Mon Sep 05 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.164-5
+- Use udev db to check for mpath components before running pvscan for lvmetad.
+- Use devices/allow_changes_with_duplicate_pvs=1 by default.
+
+* Wed Aug 31 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.164-4
+- Use lsblk -s and lsblk -O in lvmdump only if these options are supported.
+- Fix typo in report/columns_as_rows config option name recognition (2.02.99).
+- Do not monitor cache-pool metadata when LV is just being cleared.
+- Add allocation/cache_pool_max_chunks to prevent misuse of cache target.
+- Fix number of stripes shown in lvcreate raid10 message when too many.
+- Give error not segfault in lvconvert --splitmirrors when PV lies outside LV.
+- Avoid PV tags when checking allocation against parallel PVs. 
+
+* Wed Aug 24 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.164-3
+- Disallow segtype and mirror conversions of raid10 volumes.
+- Fix dmeventd unmonitoring when segment type (and dso) changes.
+- Don't allow lvconvert --repair on raid0 devices or attempt to monitor them.
+- No longer adjust incorrect number of raid stripes supplied to lvcreate.
+- Move lcm and gcd to lib/misc.
+- Suppress some unnecessary --stripesize parameter warnings.
+- Fix 'pvmove -n name ...' to prohibit collocation of RAID SubLVs
+
+* Tue Aug 16 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.164-2
+- Suppress some unnecessary --stripesize parameter warnings.
+- Fix selection of PVs when allocating raid0_meta.
+- Specify max stripes for raid LV types: raid0:64; 1:10; 4,5:63; 6:62; 10:32.
+- Avoid double suffix when naming _rmeta LV paired with _rimage LV.
+
+* Wed Aug 10 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.163-1
+- Add profile for lvmdbusd which uses lvm shell json report output.
+- Restrict in-command modification of some parms in lvm shell.
+- Apply LVM_COMMAND_PROFILE early for lvm shell.
+- Refactor reporting so lvm shell log report collects whole of cmd execution.
+- Support LVM_*_FD envvars to redirect output to file descriptors.
+- Limit use of --corelog and --mirrorlog to mirrors in lvconvert.
+- Reject --nosync option for RAID6 LVs in lvcreate.
+- Do not refresh whole cmd context if profile dropped after processing LVM cmd.
+- Support straightforward lvconvert between striped and raid4 LVs. 
+- Support straightforward lvconvert between raid1 and mirror LVs. 
+- Report supported conversions when asked for unsupported raid lvconvert.
+- Add "--rebuild PV" option to lvchange to allow for PV selective rebuilds.
+- Preserve existing mirror region size when using --repair.
+- Forbid stripe parameters with lvconvert --repair.
+- Unify stripe size validation into get_stripe_params to catch missing cases.
+- Further lvconvert validation logic refactoring.
+- Add "lvm fullreport" man page.
+- Add dm_report_destroy_rows/dm_report_group_output_and_pop_all for lvm shell.
+- Adjust group handling and json production for lvm shell.
+
+* Fri Jul 29 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.162-1
+- Extend vg_validate also to check raid configurations thoroughly.
+- Support lvconvert -Zn also when doing full cache pool conversion.
+- Suppress not zeroing warn when converting to thin LV for non-zeroing tpool.
+- Fix automatic updates of PV extension headers to newest version.
+- Improve lvconvert --trackchanges validation to require --splitmirrors 1.
+- Add note about lastlog built-in command to lvm man page.
+- Fix unrecognised segtype flag message.
+- lvconvert not clears cache pool metadata ONLY with -Zn. 
+- Add allocation/raid_stripe_all_devices to reinstate previous behaviour.
+- Create raid stripes across fixed small numbers of PVs instead of all PVs. 
+- Disallow lvconvert --replace with raid0* LVs. 
+- Fix some lvmetad changed VG metadata notifications that sent uncommitted data.
+- Fix json reporting to escape '"' character that may appear in reported string.
+
+* Thu Jul 28 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.161-3
+- Improve lvmlockd message for lock-start.
+- Improve lvmlockd activation locking error message.
+- Improve lvmlockd error message about missing global lock.
+- Allow lvconvert with implied cache pool.
+- Fix vgsplit with external origin LV. (2.02.161)
+
+* Wed Jul 20 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.161-2
+- Fix output redirection while executing blkdeactivate -m disablequeueing.
+
+* Wed Jul 20 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.161-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
+* Wed Jul 06 2016 Alasdair Kergon <agk@redhat.com> - 7:2.02.160-1
+- Minor fixes from coverity.
+- vgimportclone is now a symlink.
+
+* Wed Jul 06 2016 Alasdair Kergon <agk@redhat.com> - 7:2.02.159-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
+* Mon Jun 13 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.156-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
+* Wed May 04 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.152-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
 
 * Wed Oct 14 2015 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.130-5
 - Fixup /etc/lvm/archive ownership.
