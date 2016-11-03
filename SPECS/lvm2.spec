@@ -51,17 +51,19 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.166
-Release: 1%{?dist}
+Release: 1%{?dist}.1
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
 Source0: ftp://sources.redhat.com/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
-Patch3: lvm2-default-allow-changes-with-duplicate-pvs.patch
-Patch4: lvm2-revert-fix-for-lvconvert-repair-for-raid-lvs.patch
-Patch5: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
+Patch2: lvm2-fix-libdm-versioning-for-dm_tree_node_size_changed-symbol.patch
+Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
+Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
+Patch5: lvm2-revert-fix-for-lvconvert-repair-for-raid-lvs.patch
+Patch6: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
+Patch7: lvm2-2_02_167-fix-inability-of-lvconvert-repair-for-cache-raid-volumes.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -109,10 +111,12 @@ or more physical volumes and creating one or more logical volumes
 %setup -q -n LVM2.%{version}
 %patch0 -p1 -b .rhel7
 %patch1 -p1 -b .preferred_names
-%patch2 -p1 -b .blkid_sublks_badcsum
-%patch3 -p1 -b .default_allow_dup
-%patch4 -p1 -b .lvconvert_repair_raid
-%patch5 -p1 -b .lvconvert_disable_thin_pool_to_raid
+%patch2 -p1 -b .libdm_symbol_versioning
+%patch3 -p1 -b .blkid_sublks_badcsum
+%patch4 -p1 -b .default_allow_dup
+%patch5 -p1 -b .lvconvert_repair_raid
+%patch6 -p1 -b .lvconvert_disable_thin_pool_to_raid
+%patch7 -p1 -b .lvconvert_cache_raid
 
 %build
 %global _default_pid_dir /run
@@ -760,12 +764,14 @@ of device-mapper devices.
 # http://cgit.freedesktop.org/systemd/systemd/commit/?id=57ab2eabb8f92fad5239c7d4492e9c6e23ee0678
 systemctl enable dm-event.socket
 systemctl start dm-event.socket
-if [ -e %{_default_pid_dir}/dmeventd.pid ]; then
-	%{_sbindir}/dmeventd -R || echo "Failed to restart dmeventd daemon. Please, try manual restart."
-fi
 
 %preun -n device-mapper-event
 %systemd_preun dm-event.service dm-event.socket
+
+%posttrans -n device-mapper-event
+if [ -e %{_default_pid_dir}/dmeventd.pid ]; then
+	%{_sbindir}/dmeventd -R || echo "Failed to restart dmeventd daemon. Please, try manual restart."
+fi
 
 %files -n device-mapper-event
 %defattr(444,root,root,-)
@@ -813,6 +819,11 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Wed Oct 12 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.1
+- Fix lvconvert to allow repair for cache raid LVs.
+- Fix time when dmeventd is reloaded on package upgrade to start using new code.
+- Fix libdm versioning for dm_tree_node_size_changed symbol.
+
 * Wed Sep 28 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1
 - Disable lvconvert of thin pool to raid while active.
 - Use dm_config_parse_without_dup_node_check() to speedup metadata reading.
