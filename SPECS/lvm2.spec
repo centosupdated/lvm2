@@ -51,7 +51,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.166
-Release: 1%{?dist}.1
+Release: 1%{?dist}.2
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -64,6 +64,8 @@ Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
 Patch5: lvm2-revert-fix-for-lvconvert-repair-for-raid-lvs.patch
 Patch6: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
 Patch7: lvm2-2_02_167-fix-inability-of-lvconvert-repair-for-cache-raid-volumes.patch
+Patch8: lvm2-2_02_167-fix-raid4-coversion-from-striped.patch
+Patch9: lvm2-2_02_167-prevent-raid4-creation-and-conversion-on-non-supporting-kernels.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -117,6 +119,8 @@ or more physical volumes and creating one or more logical volumes
 %patch5 -p1 -b .lvconvert_repair_raid
 %patch6 -p1 -b .lvconvert_disable_thin_pool_to_raid
 %patch7 -p1 -b .lvconvert_cache_raid
+%patch8 -p1 -b .raid4_from_striped
+%patch9 -p1 -b .raid4_vs_kernel
 
 %build
 %global _default_pid_dir /run
@@ -819,6 +823,11 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Wed Nov 16 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.2
+- Prevent raid4 creation/conversion on non-supporting kernels
+- Add direct striped -> raid4 conversion
+- Fix raid4 parity image pair position on conversions from striped/raid0*
+
 * Wed Oct 12 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.1
 - Fix lvconvert to allow repair for cache raid LVs.
 - Fix time when dmeventd is reloaded on package upgrade to start using new code.
