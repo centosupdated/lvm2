@@ -51,7 +51,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.166
-Release: 1%{?dist}.2
+Release: 1%{?dist}.3
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -66,6 +66,7 @@ Patch6: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
 Patch7: lvm2-2_02_167-fix-inability-of-lvconvert-repair-for-cache-raid-volumes.patch
 Patch8: lvm2-2_02_167-fix-raid4-coversion-from-striped.patch
 Patch9: lvm2-2_02_167-prevent-raid4-creation-and-conversion-on-non-supporting-kernels.patch
+Patch10: lvm2-2_02_169-fix-segfault-in-lvmetad-from-missing-null-in-daemon_reply_simple.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -121,6 +122,7 @@ or more physical volumes and creating one or more logical volumes
 %patch7 -p1 -b .lvconvert_cache_raid
 %patch8 -p1 -b .raid4_from_striped
 %patch9 -p1 -b .raid4_vs_kernel
+%patch10 -p1 -b .lvmetad_segfault
 
 %build
 %global _default_pid_dir /run
@@ -823,6 +825,9 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Thu Feb 09 2017 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.3
+- Fix segfault in lvmetad from missing NULL in daemon_reply_simple.
+
 * Wed Nov 16 2016 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.2
 - Prevent raid4 creation/conversion on non-supporting kernels
 - Add direct striped -> raid4 conversion
