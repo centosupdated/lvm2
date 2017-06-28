@@ -51,7 +51,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.166
-Release: 1%{?dist}.4
+Release: 1%{?dist}.5
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -68,6 +68,7 @@ Patch8: lvm2-2_02_167-fix-raid4-coversion-from-striped.patch
 Patch9: lvm2-2_02_167-prevent-raid4-creation-and-conversion-on-non-supporting-kernels.patch
 Patch10: lvm2-2_02_169-fix-segfault-in-lvmetad-from-missing-null-in-daemon_reply_simple.patch
 Patch11: lvm2-2_02_169-clvmd-add-mutex-protection-for-cpg_-call.patch
+Patch12: lvm2-2_02_169-lvcreate-fix-striped-limit.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -125,6 +126,7 @@ or more physical volumes and creating one or more logical volumes
 %patch9 -p1 -b .raid4_vs_kernel
 %patch10 -p1 -b .lvmetad_segfault
 %patch11 -p1 -b .ipc_ring_corruption
+%patch12 -p1 -b .striped_limit
 
 %build
 %global _default_pid_dir /run
@@ -827,6 +829,9 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
+* Fri Jun 09 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.166-1.el7_3.5
+- Fix limit of stripes in lvcreate.
+
 * Tue Apr 04 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.166-1.el7_3.4
 - Fix stuck corosync due to unsafe thread access to CPG causing IPC ringbuffer
   corruption.
