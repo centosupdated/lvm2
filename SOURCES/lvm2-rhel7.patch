@@ -1,18 +1,18 @@
  VERSION    | 2 +-
  VERSION_DM | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-) 
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/VERSION b/VERSION
-index dd4e60e..39d6c15 100644
+index 1f63cd7..0b41bd1 100644
 --- a/VERSION
 +++ b/VERSION
 @@ -1 +1 @@
--2.02.166(2) (2016-09-26)
-+2.02.166(2)-RHEL7 (2016-11-16)
+-2.02.171(2) (2017-05-03)
++2.02.171(2)-RHEL7 (2017-05-03)
 diff --git a/VERSION_DM b/VERSION_DM
-index d53f47a..005fbd4 100644
+index 030d9c2..56b50a2 100644
 --- a/VERSION_DM
 +++ b/VERSION_DM
 @@ -1 +1 @@
--1.02.135 (2016-09-26)
-+1.02.135-RHEL7 (2016-11-16)
+-1.02.140 (2017-05-03)
++1.02.140-RHEL7 (2017-05-03)

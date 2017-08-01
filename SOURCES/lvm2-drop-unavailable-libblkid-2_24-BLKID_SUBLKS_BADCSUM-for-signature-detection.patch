@@ -4,10 +4,10 @@
  3 files changed, 13 insertions(+), 14 deletions(-)
 
 diff --git a/configure b/configure
-index 8253bfc..587b978 100755
+index ffef9b9..1e4e744 100755
 --- a/configure
 +++ b/configure
-@@ -11951,12 +11951,12 @@ if test -n "$BLKID_CFLAGS"; then
+@@ -12246,12 +12246,12 @@ if test -n "$BLKID_CFLAGS"; then
      pkg_cv_BLKID_CFLAGS="$BLKID_CFLAGS"
   elif test -n "$PKG_CONFIG"; then
      if test -n "$PKG_CONFIG" && \
@@ -23,7 +23,7 @@ index 8253bfc..587b978 100755
  		      test "x$?" != "x0" && pkg_failed=yes
  else
    pkg_failed=yes
-@@ -11968,12 +11968,12 @@ if test -n "$BLKID_LIBS"; then
+@@ -12263,12 +12263,12 @@ if test -n "$BLKID_LIBS"; then
      pkg_cv_BLKID_LIBS="$BLKID_LIBS"
   elif test -n "$PKG_CONFIG"; then
      if test -n "$PKG_CONFIG" && \
@@ -39,7 +39,7 @@ index 8253bfc..587b978 100755
  		      test "x$?" != "x0" && pkg_failed=yes
  else
    pkg_failed=yes
-@@ -11994,9 +11994,9 @@ else
+@@ -12289,9 +12289,9 @@ else
          _pkg_short_errors_supported=no
  fi
          if test $_pkg_short_errors_supported = yes; then
@@ -51,7 +51,7 @@ index 8253bfc..587b978 100755
          fi
  	# Put the nasty error message in config.log where it belongs
  	echo "$BLKID_PKG_ERRORS" >&5
-@@ -12004,7 +12004,7 @@ fi
+@@ -12299,7 +12299,7 @@ fi
  	if test "$BLKID_WIPING" = maybe; then
  				BLKID_WIPING=no
  			   else
@@ -60,7 +60,7 @@ index 8253bfc..587b978 100755
  			   fi
  elif test $pkg_failed = untried; then
       	{ $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-@@ -12012,7 +12012,7 @@ $as_echo "no" >&6; }
+@@ -12307,7 +12307,7 @@ $as_echo "no" >&6; }
  	if test "$BLKID_WIPING" = maybe; then
  				BLKID_WIPING=no
  			   else
@@ -70,10 +70,10 @@ index 8253bfc..587b978 100755
  else
  	BLKID_CFLAGS=$pkg_cv_BLKID_CFLAGS
 diff --git a/configure.in b/configure.in
-index 33b5c76..9ed6226 100644
+index 2ff4f99..7d2baa0 100644
 --- a/configure.in
 +++ b/configure.in
-@@ -1302,12 +1302,12 @@ AC_MSG_RESULT($BLKID_WIPING)
+@@ -1319,12 +1319,12 @@ AC_MSG_RESULT($BLKID_WIPING)
  
  if test "$BLKID_WIPING" != no; then
  	pkg_config_init
@@ -89,10 +89,10 @@ index 33b5c76..9ed6226 100644
  	if test "$BLKID_WIPING" = yes; then
  		BLKID_PC="blkid"
 diff --git a/lib/device/dev-type.c b/lib/device/dev-type.c
-index 0246c09..bae984a 100644
+index 325b66b..cf7f992 100644
 --- a/lib/device/dev-type.c
 +++ b/lib/device/dev-type.c
-@@ -703,8 +703,7 @@ static int _wipe_known_signatures_with_blkid(struct device *dev, const char *nam
+@@ -713,8 +713,7 @@ static int _wipe_known_signatures_with_blkid(struct device *dev, const char *nam
  						 BLKID_SUBLKS_TYPE |
  						 BLKID_SUBLKS_USAGE |
  						 BLKID_SUBLKS_VERSION |

@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.135
+%global device_mapper_version 1.02.140
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -8,6 +8,7 @@
 %global enable_lvmpolld 1
 %global enable_python 1
 %global enable_thin 1
+%global enable_dmfilemapd 1
 
 %global systemd_version 189-3
 %global dracut_version 002-18
@@ -15,22 +16,22 @@
 %global bash_version 4.0
 %global corosync_version 1.99.9-1
 %global resource_agents_version 3.9.5-25
-%global dlm_version 3.99.1-1
+%global dlm_version 4.0.6-2
 %global libselinux_version 1.30.19-4
-%global persistent_data_version 0.6.3-1
+%global persistent_data_version 0.7.0-0.1.rc6
 %global sanlock_version 3.3.0-1
 
 %global enable_lockd_sanlock %{enable_lvmlockd}
 %global enable_lockd_dlm %{enable_lvmlockd}
 
 %if 0%{?rhel}
-  %ifnarch i686 x86_64 s390x
+  %ifnarch i686 x86_64 ppc64le s390x
     %global enable_cluster 0
     %global enable_cmirror 0
     %global enable_lockd_dlm 0
   %endif
 
-  %ifnarch x86_64 ppc64le ppc64 aarch64
+  %ifnarch x86_64 ppc64 aarch64
     %global enable_lockd_sanlock 0
   %endif
 %endif
@@ -50,8 +51,8 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.166
-Release: 1%{?dist}.5
+Version: 2.02.171
+Release: 8%{?dist}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -61,14 +62,15 @@ Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-fix-libdm-versioning-for-dm_tree_node_size_changed-symbol.patch
 Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
 Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
-Patch5: lvm2-revert-fix-for-lvconvert-repair-for-raid-lvs.patch
-Patch6: lvm2-2_02_167-disable-lvconvert-of-thin-pool-to-raid-while-active.patch
-Patch7: lvm2-2_02_167-fix-inability-of-lvconvert-repair-for-cache-raid-volumes.patch
-Patch8: lvm2-2_02_167-fix-raid4-coversion-from-striped.patch
-Patch9: lvm2-2_02_167-prevent-raid4-creation-and-conversion-on-non-supporting-kernels.patch
-Patch10: lvm2-2_02_169-fix-segfault-in-lvmetad-from-missing-null-in-daemon_reply_simple.patch
-Patch11: lvm2-2_02_169-clvmd-add-mutex-protection-for-cpg_-call.patch
-Patch12: lvm2-2_02_169-lvcreate-fix-striped-limit.patch
+Patch5: lvm2-rhel7-fix-StartLimitInterval.patch
+# up to commit: 6c4b2a6aa16cdb4aff2bd80909dcf43032348a3a:
+Patch6: lvm2-2_02_172-upstream.patch
+# up to commit: 93fbfa2ed397d7b87d4088e19303748c242f24d1
+Patch7: lvm2-2_02_172-upstream-6.patch
+# upstream patch: 64fac77e8a551f4dfe8f4cfaaf1ca984c9b5146c
+Patch8: lvm2-2_02_172-fix-raid-segfault.patch
+# upstream patch: 4e4067dd94f52f90f0aaae30c522102ccbaa2826
+Patch9: lvm2-2_02_172-libdm-initialization-of-reused-struct.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -119,14 +121,11 @@ or more physical volumes and creating one or more logical volumes
 %patch2 -p1 -b .libdm_symbol_versioning
 %patch3 -p1 -b .blkid_sublks_badcsum
 %patch4 -p1 -b .default_allow_dup
-%patch5 -p1 -b .lvconvert_repair_raid
-%patch6 -p1 -b .lvconvert_disable_thin_pool_to_raid
-%patch7 -p1 -b .lvconvert_cache_raid
-%patch8 -p1 -b .raid4_from_striped
-%patch9 -p1 -b .raid4_vs_kernel
-%patch10 -p1 -b .lvmetad_segfault
-%patch11 -p1 -b .ipc_ring_corruption
-%patch12 -p1 -b .striped_limit
+%patch5 -p1 -b .startlimitinterval
+%patch6 -p1 -b .v172
+%patch7 -p1 -b .v172_6
+%patch8 -p1 -b .raid_segfault
+%patch9 -p1 -b .libdm_init
 
 %build
 %global _default_pid_dir /run
@@ -152,11 +151,11 @@ or more physical volumes and creating one or more logical volumes
 %endif
 
 %if %{enable_lockd_dlm}
-%global configure_lockd_dlm --enable-lockd-dlm
+%global configure_lockd_dlm --enable-lvmlockd-dlm
 %endif
 
 %if %{enable_lockd_sanlock}
-%global configure_lockd_sanlock --enable-lockd-sanlock
+%global configure_lockd_sanlock --enable-lvmlockd-sanlock
 %endif
 
 %if %{enable_lvmpolld}
@@ -167,7 +166,11 @@ or more physical volumes and creating one or more logical volumes
 %global configure_python --enable-python2-bindings
 %endif
 
-%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock}
+%if %{enable_dmfilemapd}
+%global configure_dmfilemapd --enable-dmfilemapd
+%endif
+
+%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_dmfilemapd}
 
 make %{?_smp_mflags}
 
@@ -262,7 +265,6 @@ systemctl start lvm2-lvmpolld.socket
 %{_sbindir}/lvcreate
 %{_sbindir}/lvdisplay
 %{_sbindir}/lvextend
-%{_sbindir}/lvmchange
 %{_sbindir}/lvmdiskscan
 %{_sbindir}/lvmsadc
 %{_sbindir}/lvmsar
@@ -317,7 +319,6 @@ systemctl start lvm2-lvmpolld.socket
 %{_mandir}/man8/lvm-config.8.gz
 %{_mandir}/man8/lvmconfig.8.gz
 %{_mandir}/man8/lvm-dumpconfig.8.gz
-%{_mandir}/man8/lvmchange.8.gz
 %{_mandir}/man8/lvmconf.8.gz
 %{_mandir}/man8/lvmdiskscan.8.gz
 %{_mandir}/man8/lvmdump.8.gz
@@ -701,10 +702,14 @@ for the kernel device-mapper.
 %defattr(444,root,root,-)
 %attr(555, -, -) %{_sbindir}/dmsetup
 %attr(555, -, -) %{_sbindir}/blkdeactivate
-%{_sbindir}/dmstats
+%attr(555, -, -) %{_sbindir}/dmstats
 %{_mandir}/man8/dmsetup.8.gz
 %{_mandir}/man8/dmstats.8.gz
 %{_mandir}/man8/blkdeactivate.8.gz
+%if %{enable_dmfilemapd}
+%attr(555, -, -) %{_sbindir}/dmfilemapd
+%{_mandir}/man8/dmfilemapd.8.gz
+%endif
 %{_udevdir}/10-dm.rules
 %{_udevdir}/13-dm-disk.rules
 %{_udevdir}/95-dm-notify.rules
@@ -829,12 +834,81 @@ the device-mapper event library.
 %{_libdir}/pkgconfig/devmapper-event.pc
 
 %changelog
-* Fri Jun 09 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.166-1.el7_3.5
-- Fix limit of stripes in lvcreate.
+* Wed Jun 28 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-8
+- Fix reusing of dm_task structure for status reading (used by dmeventd).
 
-* Tue Apr 04 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.166-1.el7_3.4
-- Fix stuck corosync due to unsafe thread access to CPG causing IPC ringbuffer
-  corruption.
+* Thu Jun 22 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-7
+- Fix a segfault in RAID.
+
+* Wed Jun 21 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-6
+- Reenable conversion of data and metadata thin-pool volumes to raid.
+- Improve handling of RAID status in lvs.
+- Disable RAID reshape/take-over in a cluster or when snapshot exists.
+
+* Wed Jun 14 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-5
+- Improve lvcreate --cachepool arg validation.
+- Limit maximal size of thin-pool for specific chunk size.
+- Accept truncated files in calls to dm_stats_update_regions_from_fd().
+
+* Wed Jun 07 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-4
+- Converting linear to raid1 using "recover" not "resync".
+- Print a warning about in-use PVs with no VG using them.
+- Disable automatic clearing of PVs that look like in-use orphans.
+
+* Wed Jun 07 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-4
+- Converting linear to raid1 using "recover" not "resync".
+- Print a warning about in-use PVs with no VG using them.
+- Disable automatic clearing of PVs that look like in-use orphans.
+
+* Wed May 31 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-3
+- Cache format2 flag is now using segment name type field compatible with
+  previous versions.
+
+* Wed May 24 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-2
+- Stop using '--yes' mode when fsadm runs without terminal.
+- Extend validation of filesystems resized by fsadm.
+- Enhance lvconvert automatic settings of possible (raid) LV types.
+- Allow lvchange to change properties on a thin pool data sub LV.
+- Fix lvcreate extent percentage calculation for mirrors.
+- Don't reinstate still-missing devices when correcting inconsistent metadata.
+- Properly handle subshell return codes in fsadm.
+- Disallow cachepool creation with policy cleaner and mode writeback.
+
+* Wed May 03 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-1
+- Fix dmstats and dmfilemapd permissions.
+- Fix memory warnings by using mempools for command definition processing.
+- Fix running commands from a script file.
+- Adjust pvresize/pvcreate messages and prompt if underlying device size
+  differs.
+- Preserve region size on raid1 image count changes.
+- Handle insufficient space on RAID takeover.
+- Raise mirror/raid default regionsize to 2MiB.
+
+* Thu Apr 13 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.170-2
+- Fix RPM build - missing upstrem and sources.
+
+* Thu Apr 13 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.170-1
+- Introduce global/fsadm_executable to make fsadm path configurable.
+- Look for limited thin pool metadata size when using 16G metadata.
+- Fix missing lvmlockd LV locks in lvchange and lvconvert.
+- Allow valid lvconvert --regionsize change.
+- Handle insufficient PVs on lvconvert takeover.
+- Fix SIGINT blocking to prevent corrupted metadata.
+- Fix systemd unit existence check for lvmconf --services --startstopservices.
+
+* Wed Mar 29 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.169-3
+- Fix dmfilemapd's Makefile.
+- Update dependencies.
+
+* Wed Mar 29 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.169-2
+- Enable dmfilemapd.
+
+* Tue Mar 28 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.169-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
+* Thu Mar 23 2017 Alasdair Kergon <agk@redhat.com> - 7:2.02.166-2
+- Add clustered ppc64le support to build.
 
 * Thu Feb 09 2017 Peter Rajnoha <prajnoha@redhat.com> - 7:2.02.166-1.el7_3.3
 - Fix segfault in lvmetad from missing NULL in daemon_reply_simple.
@@ -1563,7 +1637,7 @@ the device-mapper event library.
 - Report blank origin_size field if the LV doesn't have an origin instead of 0.
 - Report partial and in-sync RAID attribute based on kernel status
 - Log output also to syslog when abort_on_internal_error is set.
-- Change lvs heading Copy% to Cpy%Sync and print RAID4/5/6 sync% there too.
+- Change lvs heading Copy% to Cpy%%Sync and print RAID4/5/6 sync% there too.
 - Report error for nonexisting devices in dmeventd communication.
 - Reduce some log_error messages to log_warn where we don't fail.
 - o Configuration:
@@ -1897,7 +1971,7 @@ the device-mapper event library.
 - Update man pages to give them all the same look&feel.
 - Fix lvresize of thin pool for striped devices.
 - For lvresize round upward when specifying number of extents.
-- For lvcreate with %FREE support rounding downward stripe alignment.
+- For lvcreate with %%FREE support rounding downward stripe alignment.
 - Change message severity to log_very_verbose for missing dev info in udev db.
 - Fix lvconvert when specifying removal of a RAID device other than last one.
 - Fix ability to handle failures in mirrored log in dmeventd plugin. (2.02.89)
