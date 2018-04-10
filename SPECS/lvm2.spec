@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.140
+%global device_mapper_version 1.02.146
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -20,9 +20,15 @@
 %global libselinux_version 1.30.19-4
 %global persistent_data_version 0.7.0-0.1.rc6
 %global sanlock_version 3.3.0-1
+%global boom_version 0.8.5
 
 %global enable_lockd_sanlock %{enable_lvmlockd}
 %global enable_lockd_dlm %{enable_lvmlockd}
+
+%global boom_pkgname lvm2-python-boom
+%global boom_version 0.8.5
+%global boom_summary A set of libraries and tools for managing boot loader entries
+%global boom_dir boom-%{boom_version}
 
 %if 0%{?rhel}
   %ifnarch i686 x86_64 ppc64le s390x
@@ -34,6 +40,12 @@
   %ifnarch x86_64 ppc64 aarch64
     %global enable_lockd_sanlock 0
   %endif
+%endif
+
+%ifnarch s390x s390
+    %global enable_boom 1
+%else
+    %global enable_boom 0
 %endif
 
 %if %{enable_cluster}
@@ -51,26 +63,43 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.171
-Release: 8%{?dist}
+Version: 2.02.177
+Release: 4%{?dist}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
 Source0: ftp://sources.redhat.com/pub/lvm2/releases/LVM2.%{version}.tgz
+Source1: https://github.com/bmr-cymru/boom/archive/%{boom_version}/boom-%{boom_version}.tar.gz
 Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-fix-libdm-versioning-for-dm_tree_node_size_changed-symbol.patch
 Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection.patch
 Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
 Patch5: lvm2-rhel7-fix-StartLimitInterval.patch
-# up to commit: 6c4b2a6aa16cdb4aff2bd80909dcf43032348a3a:
-Patch6: lvm2-2_02_172-upstream.patch
-# up to commit: 93fbfa2ed397d7b87d4088e19303748c242f24d1
-Patch7: lvm2-2_02_172-upstream-6.patch
-# upstream patch: 64fac77e8a551f4dfe8f4cfaaf1ca984c9b5146c
-Patch8: lvm2-2_02_172-fix-raid-segfault.patch
-# upstream patch: 4e4067dd94f52f90f0aaae30c522102ccbaa2826
-Patch9: lvm2-2_02_172-libdm-initialization-of-reused-struct.patch
+Patch6: lvm2-2_02_178-lvmlockd-clear-coverity-complaint.patch
+Patch7: lvm2-2_02_178-man-lvmlockd-update-wording.patch
+Patch8: lvm2-2_02_178-lvmlockd-add-lockopt-values-for-skipping-selected-lo.patch
+Patch9: lvm2-2_02_178-lvmlockd-print-warning-when-skipping-locking.patch
+Patch10: lvm2-2_02_178-man-lvmlockd-remove-lv-resizing-comment.patch
+Patch11: lvm2-2_02_178-allocation-Avoid-exceeding-array-bounds-in-allocatio.patch
+Patch12: lvm2-2_02_178-lvconvert-use-excl-activation-for-conversion.patch
+Patch13: lvm2-2_02_178-pvmove-fix-_remove_sibling_pvs_from_trim_list.patch
+Patch14: lvm2-2_02_178-pvmove-better-check-for-exclusive-LV.patch
+Patch15: lvm2-2_02_178-pvmove-drop-misleading-pvmove-restriction-for-cluste.patch
+Patch16: lvm2-2_02_178-dmeventd-add-check-for-result-code.patch
+Patch17: lvm2-2_02_178-activation-guard-exclusive-activation.patch
+Patch18: lvm2-2_02_178-cleanup-enhance-messages.patch
+Patch19: lvm2-2_02_178-cleanup-drop-unused-code.patch
+Patch20: lvm2-2_02_178-tests-properly-test-with-clustered-VG.patch
+Patch21: lvm2-2_02_178-tests-check-preserved-exclusivness-of-snapshot-merge.patch
+Patch22: lvm2-2_02_178-tests-longer-startup-timeout-for-daemons-with-valgri.patch
+Patch23: lvm2-2_02_178-tests-check-pvmove-is-merging-segments.patch
+Patch24: lvm2-2_02_178-activation-move-check-later.patch
+Patch25: lvm2-2_02_178-libdm-accept-mirror-status-with-userspace-word-in-th.patch
+Patch26: lvm2-2_02_178-pvmove-reinstantiate-clustered-pvmove.patch
+Patch27: lvm2-2_02_178-mirror-Add-deprecation-warning-for-mirrored-log.patch
+Patch28: lvm2-2_02_178-locking-exclusive-can-be-either-remote-or-local.patch
+Patch29: lvm2-2_02_178-pvmove-enhance-accepted-states-of-active-LVs.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -86,7 +115,7 @@ BuildRequires: module-init-tools
 BuildRequires: pkgconfig
 BuildRequires: systemd-devel
 BuildRequires: systemd-units
-%if %{enable_python}
+%if %{enable_python} || %{enable_boom}
 BuildRequires: python2-devel
 BuildRequires: python-setuptools
 %endif
@@ -96,6 +125,7 @@ BuildRequires: device-mapper-persistent-data >= %{persistent_data_version}
 %if %{enable_lockd_sanlock}
 BuildRequires: sanlock-devel >= %{sanlock_version}
 %endif
+
 Requires: %{name}-libs = %{epoch}:%{version}-%{release}
 Requires: bash >= %{bash_version}
 Requires(post): systemd-units >= %{systemd_version}
@@ -105,16 +135,21 @@ Requires: module-init-tools
 %if %{enable_thin} || %{enable_cache}
 Requires: device-mapper-persistent-data >= %{persistent_data_version}
 %endif
+# BZ https://bugzilla.redhat.com/show_bug.cgi?id=1523288
 
 %description
 LVM2 includes all of the support for handling read/write operations on
 physical volumes (hard disks, RAID-Systems, magneto optical, etc.,
-multiple devices (MD), see mdadd(8) or even loop devices, see
+multiple devices (MD), see mdadm(8) or even loop devices, see
 losetup(8)), creating volume groups (kind of virtual disks) from one
 or more physical volumes and creating one or more logical volumes
 (kind of logical partitions) in volume groups.
 
 %prep
+%if %{enable_boom}
+%setup -q -b 1 -n %{boom_dir}
+%endif
+
 %setup -q -n LVM2.%{version}
 %patch0 -p1 -b .rhel7
 %patch1 -p1 -b .preferred_names
@@ -122,10 +157,30 @@ or more physical volumes and creating one or more logical volumes
 %patch3 -p1 -b .blkid_sublks_badcsum
 %patch4 -p1 -b .default_allow_dup
 %patch5 -p1 -b .startlimitinterval
-%patch6 -p1 -b .v172
-%patch7 -p1 -b .v172_6
-%patch8 -p1 -b .raid_segfault
-%patch9 -p1 -b .libdm_init
+%patch6 -p1 -b .6lvmlockd_clear_coverity_complaint
+%patch7 -p1 -b .7man_lvmlockd_update_wording
+%patch8 -p1 -b .8lvmlockd_add_lockopt_values_for_skipping_selected_lo
+%patch9 -p1 -b .9lvmlockd_print_warning_when_skipping_locking
+%patch10 -p1 -b .10man_lvmlockd_remove_lv_resizing_comment
+%patch11 -p1 -b .11allocation_Avoid_exceeding_array_bounds_in_allocatio
+%patch12 -p1 -b .12lvconvert_use_excl_activation_for_conversion
+%patch13 -p1 -b .13pvmove_fix__remove_sibling_pvs_from_trim_list
+%patch14 -p1 -b .14pvmove_better_check_for_exclusive_LV
+%patch15 -p1 -b .15pvmove_drop_misleading_pvmove_restriction_for_cluste
+%patch16 -p1 -b .16dmeventd_add_check_for_result_code
+%patch17 -p1 -b .17activation_guard_exclusive_activation
+%patch18 -p1 -b .18cleanup_enhance_messages
+%patch19 -p1 -b .19cleanup_drop_unused_code
+%patch20 -p1 -b .20tests_properly_test_with_clustered_VG
+%patch21 -p1 -b .21tests_check_preserved_exclusivness_of_snapshot_merge
+%patch22 -p1 -b .22tests_longer_startup_timeout_for_daemons_with_valgri
+%patch23 -p1 -b .23tests_check_pvmove_is_merging_segments
+%patch24 -p1 -b .24activation_move_check_later
+%patch25 -p1 -b .25libdm_mirror_status_userspace
+%patch26 -p1 -b .26clustered_pvmove
+%patch27 -p1 -b .27deprecation_warning_for_mirrored_log
+%patch28 -p1 -b .28locking_ex_either_remote_or_local
+%patch29 -p1 -b .29pvmove_enhance_accepted_states_of_active_LVs
 
 %build
 %global _default_pid_dir /run
@@ -174,6 +229,13 @@ or more physical volumes and creating one or more logical volumes
 
 make %{?_smp_mflags}
 
+%if %{enable_boom}
+(
+cd ../%{boom_dir}
+%py2_build
+)
+%endif
+
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 make install_system_dirs DESTDIR=$RPM_BUILD_ROOT
@@ -181,6 +243,27 @@ make install_initscripts DESTDIR=$RPM_BUILD_ROOT
 make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
 make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
 make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
+
+%if %{enable_boom}
+(
+cd ../%{boom_dir}
+%py2_install
+
+# Install Grub2 integration scripts
+install -d -m 700 ${RPM_BUILD_ROOT}/etc/grub.d
+install -d -m 755 ${RPM_BUILD_ROOT}/etc/default
+install -m 755 etc/grub.d/42_boom ${RPM_BUILD_ROOT}/etc/grub.d
+install -m 644 etc/default/boom ${RPM_BUILD_ROOT}/etc/default
+
+# Make configuration directories
+install -d -m 700 ${RPM_BUILD_ROOT}/boot/boom/profiles
+install -d -m 700 ${RPM_BUILD_ROOT}/boot/loader/entries
+install -m 644 examples/profiles/*.profile ${RPM_BUILD_ROOT}/boot/boom/profiles
+
+install -d -m 755 ${RPM_BUILD_ROOT}/%{_mandir}/man8
+install -m 644 man/man8/boom.8 ${RPM_BUILD_ROOT}/%{_mandir}/man8
+)
+%endif
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -238,7 +321,7 @@ systemctl start lvm2-lvmpolld.socket
 /bin/systemctl try-restart lvm2-monitor.service > /dev/null 2>&1 || :
 
 %files
-%defattr(-,root,root,-)
+%defattr(-,root,root,755)
 %{!?_licensedir:%global license %%doc}
 %license COPYING COPYING.LIB
 %doc README VERSION WHATS_NEW
@@ -383,8 +466,8 @@ systemctl start lvm2-lvmpolld.socket
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/backup
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/cache
 %attr(700, -, -) %dir %{_sysconfdir}/lvm/archive
-%ghost %dir %{_default_locking_dir}
-%ghost %dir %{_default_run_dir}
+%ghost %attr(700, -, -) %dir %{_default_locking_dir}
+%ghost %attr(700, -, -) %dir %{_default_run_dir}
 %{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/lvm2-monitor.service
 %attr(555, -, -) %{_prefix}/lib/systemd/system-generators/lvm2-activation-generator
@@ -437,7 +520,7 @@ This package contains shared lvm2 libraries for applications.
 %postun libs -p /sbin/ldconfig
 
 %files libs
-%defattr(555,root,root,-)
+%defattr(555,root,root,555)
 %{!?_licensedir:%global license %%doc}
 %license COPYING.LIB
 %{_libdir}/liblvm2app.so.*
@@ -471,7 +554,7 @@ Python module to allow the creation and use of LVM
 logical volumes, physical volumes, and volume groups.
 
 %files python-libs
-%{python_sitearch}/*
+%{python_sitearch}/lvm*
 
 %endif
 
@@ -702,7 +785,8 @@ for the kernel device-mapper.
 %defattr(444,root,root,-)
 %attr(555, -, -) %{_sbindir}/dmsetup
 %attr(555, -, -) %{_sbindir}/blkdeactivate
-%attr(555, -, -) %{_sbindir}/dmstats
+# dmstats is a symlink
+%{_sbindir}/dmstats
 %{_mandir}/man8/dmsetup.8.gz
 %{_mandir}/man8/dmstats.8.gz
 %{_mandir}/man8/blkdeactivate.8.gz
@@ -748,7 +832,7 @@ This package contains the device-mapper shared library, libdevmapper.
 %postun -n device-mapper-libs -p /sbin/ldconfig
 
 %files -n device-mapper-libs
-%defattr(555,root,root,-)
+%defattr(555,root,root,555)
 %{!?_licensedir:%global license %%doc}
 %license COPYING COPYING.LIB
 %{_libdir}/libdevmapper.so.*
@@ -810,7 +894,7 @@ libdevmapper-event.
 %postun -n device-mapper-event-libs -p /sbin/ldconfig
 
 %files -n device-mapper-event-libs
-%defattr(555,root,root,-)
+%defattr(555,root,root,555)
 %{!?_licensedir:%global license %%doc}
 %license COPYING.LIB
 %{_libdir}/libdevmapper-event.so.*
@@ -833,7 +917,146 @@ the device-mapper event library.
 %{_includedir}/libdevmapper-event.h
 %{_libdir}/pkgconfig/devmapper-event.pc
 
+%if %{enable_boom}
+##############################################################################
+# boom subpackages
+##############################################################################
+%package -n %{boom_pkgname}
+Summary: %{boom_summary}
+Version: %{boom_version}
+License: GPLv2
+Group: System Environment/Base
+BuildArch: noarch
+%{?python_provide:%python_provide python2-boom}
+
+%description -n %{boom_pkgname}
+Boom is a boot manager for Linux systems using boot loaders that support
+the BootLoader Specification for boot entry configuration.
+
+Boom requires a BLS compatible boot loader to function: either the
+systemd-boot project, or Grub2 with the bls patch (Red Hat Grub2 builds
+include this support in both Red Hat Enterprise Linux 7 and Fedora).
+
+This package provides the python2 version of boom.
+
+%files -n %{boom_pkgname}
+%license COPYING
+%{_mandir}/man8/boom.*
+%{python2_sitelib}/boom*
+%{_bindir}/boom
+/etc/grub.d/42_boom
+%config(noreplace) /etc/default/boom
+/boot/*
+%doc ../%{boom_dir}/README.md
+%doc ../%{boom_dir}/examples/
+%doc ../%{boom_dir}/tests/
+%endif
+
 %changelog
+* Fri Feb 16 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.177-4
+- pvmove enhance accepted states of active LVs.
+- boom: Remove debug output.
+
+* Wed Feb 14 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.177-3
+- boom: Handle LVs passed in --root-device.
+- boom: Allow /dev/VG/LV notation for --root-lv.
+- boom: Detection of invalid root devices.
+- boom: Support long options without dash separator.
+- Add deprecation warning for mirrored mirror log.
+
+* Wed Feb 07 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.177-2
+- boom: Better error handling.
+- boom: Warn user when grub2 integration is missing.
+- Reenable clustered pvmove.
+
+* Tue Jan 23 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.177-1
+- boom: Add missing profiles
+- Avoid non-exclusive activation of exclusive segment types.
+- Fix trimming sibling PVs when doing a pvmove of raid subLVs.
+- Preserve exclusive activation during thin snaphost merge.
+- Check array boundaries in allocation tag processing.
+- When writing metadata, consistently skip mdas marked as failed.
+- Reduce checks for active LVs in vgchange before background polling.
+- Ensure _node_send_message always uses clean status of thin pool.
+- Activation tree of thin pool skips duplicated check of pool status.
+
+* Wed Dec 06 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.176-5
+- boom: Update man page.
+- boom: Allow users to disable grub2 configuration.
+- boom: Do not add snapshots submenu unless entries exist.
+- boom: Use fdatasync() for profile and entry files.
+- Fix lvmlockd to use pool lock when accessing _tmeta volume.
+- Report expected sanlock_convert errors only when retries fail.
+- Avoid blocking in sanlock_convert on SH to EX lock conversion.
+- Deactivate missing raid LV legs (_rimage_X-missing_Y_Z) on decativation.
+- Allow extending of raid LVs created with --nosync after a failed repair.
+- Merge adjacent segments when pvmove is finished.
+- Ensure very large numbers used as arguments are not casted to lower values. 
+- Enhance reading and validation of options stripes and stripes_size.
+- Fix printing of default stripe size when user is not using stripes.
+- Activation code for pvmove automatically discovers holding LVs for resume.
+- Make a pvmove LV locking holder.
+- Enhance activation code to automatically suspend pvmove participants.
+- Prevent conversion of thin volumes to snapshot origin when lvmlockd is used.
+- Correct the steps to change lock type in lvmlockd man page.
+- Retry lock acquisition on recognized sanlock errors.
+- Fix lock manager error codes in lvmlockd.
+- Check raid reshape flags in vg_validate().
+- Add support for pvmove of cache and snapshot origins.
+- Ehnance pvmove locking.
+- Deactivate activated LVs on error path when pvmove activation fails.
+
+* Wed Nov 15 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.176-4
+- Avoid importing persistent filter in vgscan/pvscan/vgrename.
+- Fix memleak of string buffer when vgcfgbackup runs in secure mode.
+- Do not print error when clvmd cannot find running clvmd.
+- Prevent start of new merge of snapshot if origin is already being merged.
+- Suppress integrity encryption keys in 'table' output unless --showkeys supplied.
+- Fix offered type for raid6_n_6 to raid5 conversion (raid5_n).
+- Deactivate sub LVs when removing unused cache-pool.
+- Do not take backup with suspended devices.
+- Avoid RAID4 activation on incompatible kernels under all circumstances.
+- Reject conversion request to striped/raid0 on 2-legged raid4/5.
+
+* Thu Nov 09 2017 Bryn M. Reeves <bmr@redhat.com> - 7:2.02.176-3
+- Disable boom package build on s390x.
+
+* Fri Nov 03 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.176-2
+- Add "boom" boot manager.
+
+* Fri Nov 03 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.176-1
+- Fix segfault in lvm_pv_remove in liblvm. (2.02.173)
+- Do not allow storing VG metadata with LV without any segment.
+- Fix printed message when thin snapshot was already merged.
+- Remove created spare LV when creation of thin-pool failed.
+- Avoid reading ignored metadata when MDA gets used again.
+- Fix detection of moved PVs in vgsplit. (2.02.175)
+- Ignore --stripes/--stripesize on RAID takeover
+- Disallow creation of snapshot of mirror/raid subLV (was never supported).
+- Keep Install section only in *.socket systemd units.
+- Improve used paths for generated systemd units and init shells.
+
+* Wed Oct 25 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.175-3
+- Fix regression in more advanced vgname extraction in lvconvert (2.02.169).
+- Allow lvcreate to be used for caching of _tdata LV.
+- Avoid internal error when resizing cache type _tdata LV (not yet supported).
+- Show original converted names when lvconverting LV to pool volume.
+- Distinguish between device not found and excluded by filter.
+- Monitor external origin LVs.
+- Remove unused replicator code, including configure --with-replicators.
+
+* Fri Oct 13 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.175-2
+- Allow lvcreate --type mirror to work with 100%%FREE.
+- Improve selection of resource name for complex volume activation lock.
+- Avoid cutting first character of resource name for activation lock.
+- Support for encrypted devices in fsadm.
+- Improve thin pool overprovisioning and repair warning messages.
+- Fix incorrect adjustment of region size on striped RaidLVs.
+
+* Mon Oct 09 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.175-1
+- Update to latest upstream release with various fixes and
+  enhancements documented in WHATS_NEW and WHATS_NEW_DM file.
+
 * Wed Jun 28 2017 Marian Csontos <mcsontos@redhat.com> - 7:2.02.171-8
 - Fix reusing of dm_task structure for status reading (used by dmeventd).
 

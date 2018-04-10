@@ -2,7 +2,7 @@
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/scripts/lvm2_pvscan_systemd_red_hat@.service.in b/scripts/lvm2_pvscan_systemd_red_hat@.service.in
-index 0989590..9e3d19c 100644
+index 839bfd1..f0bbd46 100644
 --- a/scripts/lvm2_pvscan_systemd_red_hat@.service.in
 +++ b/scripts/lvm2_pvscan_systemd_red_hat@.service.in
 @@ -2,7 +2,6 @@
@@ -15,8 +15,8 @@ index 0989590..9e3d19c 100644
  After=lvm2-lvmetad.socket lvm2-lvmetad.service
 @@ -14,3 +13,4 @@ Type=oneshot
  RemainAfterExit=yes
- ExecStart=@sbindir@/lvm pvscan --cache --activate ay %i
- ExecStop=@sbindir@/lvm pvscan --cache %i
+ ExecStart=@SBINDIR@/lvm pvscan --cache --activate ay %i
+ ExecStop=@SBINDIR@/lvm pvscan --cache %i
 +StartLimitInterval=0
 -- 
 1.8.3.1
