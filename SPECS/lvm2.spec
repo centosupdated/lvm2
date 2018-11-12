@@ -67,7 +67,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.180
-Release: 10%{?dist}.1%{?scratch}
+Release: 10%{?dist}.2%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -103,6 +103,7 @@ Patch26: lvm2-2_02_182-scripts-add-After-rbdmap.service-to-lvm2-activation.patch
 Patch27: lvm2-2_02_182-lvconvert-avoid-superfluous-interim-raid-type.patch
 Patch28: lvm2-2_02_182-lvconvert-fix-interim-segtype-regression-on-raid6-co.patch
 Patch29: lvm2-2_02_182-fix-clustered-mirror-repair.patch
+Patch30: lvm2-2_02_182-metadata-prevent-writing-beyond-metadata-area.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -185,6 +186,7 @@ or more physical volumes and creating one or more logical volumes
 %patch27 -p1 -b .avoid_superfluous_raid_conversion
 %patch28 -p1 -b .fix_interim_segtype_on_raid6
 %patch29 -p1 -b .fix_clvmd_mirror
+%patch30 -p1 -b .prevent_writing_beyond_MDA
 
 %build
 %global _default_pid_dir /run
@@ -932,7 +934,7 @@ the device-mapper event library.
 %package -n %{boom_pkgname}
 Summary: %{boom_summary}
 Version: %{boom_version}
-Release: %{boom_release}%{?dist}.1%{?scratch}
+Release: %{boom_release}%{?dist}.2%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 BuildArch: noarch
@@ -963,6 +965,9 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Wed Oct 31 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.180-10.el7_6.2
+- Fix possible write beyond metadata area.
+
 * Wed Oct 10 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.180-10.el7_6.1
 - Fix clustered mirror repair.
 
