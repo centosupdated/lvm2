@@ -27,7 +27,7 @@
 
 %global boom_pkgname lvm2-python-boom
 %global boom_version 0.9
-%global boom_release 13
+%global boom_release 14
 %global boom_summary A set of libraries and tools for managing boot loader entries
 %global boom_dir boom-%{boom_version}
 
@@ -67,7 +67,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.180
-Release: 10%{?dist}.2%{?scratch}
+Release: 10%{?dist}.3%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -104,6 +104,22 @@ Patch27: lvm2-2_02_182-lvconvert-avoid-superfluous-interim-raid-type.patch
 Patch28: lvm2-2_02_182-lvconvert-fix-interim-segtype-regression-on-raid6-co.patch
 Patch29: lvm2-2_02_182-fix-clustered-mirror-repair.patch
 Patch30: lvm2-2_02_182-metadata-prevent-writing-beyond-metadata-area.patch
+# BZ 1647718:
+Patch31: lvm2-2_02_183-libdm-stats-move-no-regions-warning-after-dm_stats_l.patch
+Patch32: lvm2-2_02_183-dmsetup-fix-stats-report-command-output.patch
+# BZ 1656498:
+Patch33: lvm2-2_02_183-io-use-sync-io-if-aio-fails.patch
+Patch34: lvm2-2_02_183-bcache-sync-io-fixes.patch
+Patch35: lvm2-2_02_183-WHATS_NEW-sync-io.patch
+# BZ 1657640:
+Patch36: lvm2-2_02_182-scan-use-full-md-filter-when-md-1.0-devices-are-pres.patch
+Patch37: lvm2-2_02_182-scan-enable-full-md-filter-when-md-1.0-devices-are-p.patch
+Patch38: lvm2-2_02_183-scan-md-metadata-version-0.90-is-at-the-end-of-disk.patch
+Patch39: lvm2-2_02_183-pvscan-lvmetad-use-full-md-filter-when-md-1.0-device.patch
+Patch40: lvm2-2_02_183-pvscan-lvmetad-use-udev-info-to-improve-md-component.patch
+# Overhead:
+Patch41: lvm2-2_02_183-build-make-generate.patch
+Patch42: lvm2-2_02_183-WHATS_NEW.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -187,6 +203,18 @@ or more physical volumes and creating one or more logical volumes
 %patch28 -p1 -b .fix_interim_segtype_on_raid6
 %patch29 -p1 -b .fix_clvmd_mirror
 %patch30 -p1 -b .prevent_writing_beyond_MDA
+%patch31 -p1 -b .libdm_stats_move_no_regions_warning_after_dm_stats_l
+%patch32 -p1 -b .dmsetup_fix_stats_report_command_output
+%patch33 -p1 -b .io_use_sync_io_if_aio_fails
+%patch34 -p1 -b .bcache_sync_io_fixes
+%patch35 -p1 -b .WHATS_NEW_sync_io
+%patch36 -p1 -b .scan_use_full_md_filter_when_md_1_0_devices_are_pres
+%patch37 -p1 -b .scan_enable_full_md_filter_when_md_1_0_devices_are_p
+%patch38 -p1 -b .scan_md_metadata_version_0_90_is_at_the_end_of_disk
+%patch39 -p1 -b .pvscan_lvmetad_use_full_md_filter_when_md_1_0_device
+%patch40 -p1 -b .pvscan_lvmetad_use_udev_info_to_improve_md_component
+%patch41 -p1 -b .build_make_generate2
+%patch42 -p1 -b .WHATS_NEW2
 
 %build
 %global _default_pid_dir /run
@@ -965,6 +993,11 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Mon Dec 17 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.180-10.el7_6.3
+- Fix component detection for MD RAID version 1.0 and 0.90.
+- Use sync io if async io_setup fails, or when use_aio=0 is set in config.
+- Fix dmstats report printing no output.
+
 * Wed Oct 31 2018 Marian Csontos <mcsontos@redhat.com> - 7:2.02.180-10.el7_6.2
 - Fix possible write beyond metadata area.
 
