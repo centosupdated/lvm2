@@ -1,0 +1,18 @@
+ VERSION    | 2 +-
+ VERSION_DM | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/VERSION b/VERSION
+index 6e070dc..5a32e49 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-2.03.02(2) (2018-12-18)
++2.03.02(2)-RHEL8 (2019-01-04)
+diff --git a/VERSION_DM b/VERSION_DM
+index 9561012..aef7512 100644
+--- a/VERSION_DM
++++ b/VERSION_DM
+@@ -1 +1 @@
+-1.02.155 (2018-12-18)
++1.02.155-RHEL8 (2019-01-04)
