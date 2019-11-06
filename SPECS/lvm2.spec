@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.155
+%global device_mapper_version 1.02.163
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -18,7 +18,7 @@
 %global bash_version 4.0
 %global corosync_version 1.99.9-1
 %global resource_agents_version 3.9.5-12
-%global dlm_version 4.0.6-2
+%global dlm_version 4.0.9-1
 %global libselinux_version 1.30.19-4
 %global persistent_data_version 0.7.0-0.1.rc6
 %global sanlock_version 3.3.0-2
@@ -27,13 +27,13 @@
 %global enable_lockd_dlm %{enable_lvmlockd}
 
 %if 0%{?rhel} && 0%{?rhel} <= 8
-  %ifnarch i686 x86_64 ppc64le s390x %{arm}
+  %ifnarch i686 x86_64 ppc64le s390x
     %global enable_cluster 0
     %global enable_cmirror 0
     %global enable_lockd_dlm 0
   %endif
 
-  %ifnarch x86_64 ppc64 aarch64 %{arm}
+  %ifnarch x86_64 ppc64 aarch64
     %global enable_lockd_sanlock 0
   %endif
 %endif
@@ -55,39 +55,63 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.02
-Release: 6%{?dist}
+Version: 2.03.05
+Release: 5%{?dist}
 License: GPLv2
-Group: System Environment/Base
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-2_03_03-lvmlockd-Fix-arguments-when-built-without-sanlock.patch
-Patch3: lvm2-2_03_03-dmeventd-resolve-compilation-of-vdo-status-parsing.patch
-Patch4: lvm2-2_03_03-lib-move-towards-v2-version-of-VDO-format.patch
-Patch5: lvm2-2_03_03-lvcreate-lvconvert-optionally-reenable-mirrored-mirr.patch
-Patch6: lvm2-2_03_03-dm-ensure-migration_threshold-is-big-enough.patch
-Patch7: lvm2-2_03_03-dm-migration_threshold-for-old-linked-tools.patch
-Patch8: lvm2-2_03_03-lv_manip-better-work-with-PERCENT_VG-modifier.patch
-Patch9: lvm2-2_03_03-lv_manip-better-work-with-PERCENT_VG-modifier-with-l.patch
-Patch10: lvm2-2_03_03-vdo-fix-archived-metadata-comment.patch
-Patch11: lvm2-2_03_03-vdo-update-vdo-profile.patch
-Patch12: lvm2-2_03_03-man-missed-zero-option-for-thin-pool-creation.patch
-Patch13: lvm2-2_03_03-man-initial-man-page-for-VDO-support.patch
-Patch14: lvm2-2_03_03-man-document-dD-attrs-for-VDO-lvs.patch
-Patch15: lvm2-2_03_03-vdo-some-formating-updates.patch
-Patch16: lvm2-2_03_03-lvmdbusd-Exit-daemon-when-unable-to-retrieve-state.patch
-Patch17: lvm2-2_03_03-lvmdbusd-Handle-exported-VG-s.patch
-Patch18: lvm2-build-autoreconf.patch
-Patch19: lvm2-build-make-generate.patch
-Patch20: lvm2-2_03_03-scripts-lvm2-activation-generator-fix-lvmconfig-call.patch
-Patch21: lvm2-2_03_03-generators-avoid-contacting-syslog-with-generators.patch
-Patch22: lvm2-2_03_03-config-change-scan_lvs-default-to-0.patch               
-Patch23: lvm2-2_03_03-pvscan-fix-autoactivation-from-concurrent-pvscans.patch
-Patch24: lvm2-2_03_03-pvscan-autoactivate-a-VG-once.patch
-Patch25: lvm2-2_03_03-lvmlockd-make-lockstart-wait-for-existing-start.patch
-Patch26: lvm2-2_03_03-lvmlockd-fix-make-lockstart-wait.patch
+Patch2: lvm2-2_03_06-config-remove-filter-typo.patch
+Patch3: lvm2-2_03_06-config-Fix-default-option-which-makes-no-sense.patch
+# RHEL7 BZ 1569431
+Patch4: lvm2-2_03_06-vgchange-don-t-fail-monitor-command-if-vg-is-exporte.patch
+Patch5: lvm2-2_03_06-metadata-include-description-with-command-in-metadat.patch
+Patch6: lvm2-2_03_06-exported-vg-handling.patch
+Patch7: lvm2-2_03_06-tests-add-exported.sh.patch
+Patch8: lvm2-2_03_06-test-Fix-unbound-variable.patch
+Patch9: lvm2-2_03_06-test-Remove-now-useless-clvmd-test.patch
+Patch10: lvm2-2_03_06-cache-warn-and-prompt-for-writeback-with-cachevol.patch
+Patch11: lvm2-2_03_06-udev-do-not-overwrite-ID_MODEL-in-69-dm-lvm-metad.ru.patch
+# BZ 1720705
+Patch12: lvm2-2_03_06-lvconvert-allow-stripes-stripesize-in-mirror-convers.patch
+# BZ 1727270
+Patch13: lvm2-2_03_06-md-component-detection-for-differing-PV-and-device-s.patch
+Patch14: lvm2-2_03_06-pvscan-fix-PV-online-when-device-has-a-different-siz.patch
+Patch15: lvm2-2_03_06-enable-full-md-component-detection-at-the-right-time.patch
+Patch16: lvm2-2_03_06-tests-extend-lvm-on-md.patch
+Patch17: lvm2-2_03_06-tests-pvscan-autoactivate-test-unmatching-dev-and-PV.patch
+Patch18: lvm2-2_03_06-pvck-fix-looping-dump-metadata_all.patch
+Patch19: lvm2-2_03_06-tests-lvm-on-md-use-variable-run-dir.patch
+Patch20: lvm2-2_03_06-tests-Fix-unbound-variable.patch
+# BZ 1732994
+Patch21: lvm2-2_03_06-Fix-rounding-writes-up-to-sector-size.patch
+Patch22: lvm2-2_03_06-tests-large-physical-sector-size.patch
+Patch23: lvm2-2_03_06-WHATS_NEW-fix-large-physical-block-size.patch
+# RHEL7 BZ 1669751
+Patch24: lvm2-2_03_06-vgcreate-vgextend-restrict-PVs-with-mixed-block-size.patch
+Patch25: lvm2-2_03_06-tests-allow-mixed-block-sizes.patch
+Patch26: lvm2-2_03_06-WHATS_NEW-vgcreate-vgextend-logical-block-size.patch
+Patch27: lvm2-2_03_06-increase-soft-open-file-limit.patch
+# Coverity and test updates:
+Patch28: lvm2-2_03_06-tests-open-file-limit.patch
+Patch29: lvm2-2_03_06-cov-ensure-cname-exists-before-derefering-it.patch
+Patch30: lvm2-2_03_06-cov-check-for-socket_path-being-set.patch
+Patch31: lvm2-2_03_06-tests-replaces-grep-q-usage.patch
+Patch32: lvm2-2_03_06-tests-fix-ra-checking.patch
+Patch33: lvm2-2_03_06-tests-add-settle-wait-before-issue-remove.patch
+Patch34: lvm2-2_03_06-tests-accept-also-value-512.patch
+Patch35: lvm2-2_03_06-tests-for-cluster-testing-we-always-need-exclusive-m.patch
+Patch36: lvm2-2_03_06-tests-simplify-some-var-settings.patch
+# Upstream BZ 1740666
+Patch37: lvm2-2_03_06-udev-remove-unsupported-OPTIONS-event_timeout-rule.patch
+# RHEL7 BZ 1560739 and related BZs
+Patch38: lvm2-2_03_06-dmeventd-avoid-bail-out-preventing-repair-in-raid-pl.patch
+Patch39: lvm2-2_03_06-build-make-generate.patch
+Patch40: lvm2-test-skip-problematic-tests.patch
+Patch41: lvm2-2_03_06-configure-Fix-setting-of-CLDFLAGS-default.patch
+# BZ 1752635
+Patch42: lvm2-2_03_06-Revert-lvmlockd-use-commonly-used-define-NOTIFYDBUS_.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -143,33 +167,49 @@ or more physical volumes and creating one or more logical volumes
 
 %prep
 %setup -q -n LVM2.%{version}
-%patch0 -p1 -b .rhel8
-%patch1 -p1 -b .preferred_names
-%patch2 -p1 -b .lvmlockd_fix_arguments
-%patch3 -p1 -b .dmeventd_fix_vdo_status_parsing
-%patch4 -p1 -b .vdo_v2
-%patch5 -p1 -b .optionally_reenable_mirrored_mirrorlog
-%patch6 -p1 -b .dm_ensure_migration_threshold_is_big_enough
-%patch7 -p1 -b .dm_migration_threshold_for_old_linked_tools
-%patch8 -p1 -b .lv_manip_better_work_with_PERCENT_VG_modifier
-%patch9 -p1 -b .lv_manip_better_work_with_PERCENT_VG_modifier_with_l
-%patch10 -p1 -b .vdo_fix_archived_metadata_comment
-%patch11 -p1 -b .vdo_update_vdo_profile
-%patch12 -p1 -b .man_missed_zero_option_for_thin_pool_creation
-%patch13 -p1 -b .man_initial_man_page_for_VDO_support
-%patch14 -p1 -b .man_document_dD_attrs_for_VDO_lvs
-%patch15 -p1 -b .vdo_some_formating_updates
-%patch16 -p1 -b .lvmdbusd_Exit_daemon_when_unable_to_retrieve_state
-%patch17 -p1 -b .lvmdbusd_Handle_exported_VG_s
-%patch18 -p1 -b .build_autoreconf
-%patch19 -p1 -b .build_make_generate
-%patch20 -p1 -b .fix_activation_generator_lvmconfig_call
-%patch21 -p1 -b .generators_avoid_contacting_syslog
-%patch22 -p1 -b .config_change_scan_lvs_default_to_0
-%patch23 -p1 -b .pvscan_fix_autoactivation_from_concurrent_pvscans
-%patch24 -p1 -b .pvscan_autoactivate_a_VG_once
-%patch25 -p1 -b .lvmlockd_make_lockstart_wait_for_existing_start
-%patch26 -p1 -b .lvmlockd_fix_make_lockstart_wait
+%patch0 -p1 -b .backup0
+%patch1 -p1 -b .backup1
+%patch2 -p1 -b .backup2
+%patch3 -p1 -b .backup3
+%patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
+%patch15 -p1 -b .backup15
+%patch16 -p1 -b .backup16
+%patch17 -p1 -b .backup17
+%patch18 -p1 -b .backup18
+%patch19 -p1 -b .backup19
+%patch20 -p1 -b .backup20
+%patch21 -p1 -b .backup21
+%patch22 -p1 -b .backup22
+%patch23 -p1 -b .backup23
+%patch24 -p1 -b .backup24
+%patch25 -p1 -b .backup25
+%patch26 -p1 -b .backup26
+%patch27 -p1 -b .backup27
+%patch28 -p1 -b .backup28
+%patch29 -p1 -b .backup29
+%patch30 -p1 -b .backup30
+%patch31 -p1 -b .backup31
+%patch32 -p1 -b .backup32
+%patch33 -p1 -b .backup33
+%patch34 -p1 -b .backup34
+%patch35 -p1 -b .backup35
+%patch36 -p1 -b .backup36
+%patch37 -p1 -b .backup37
+%patch38 -p1 -b .backup38
+%patch39 -p1 -b .backup39
+%patch40 -p1 -b .backup40
+%patch41 -p1 -b .backup41
+%patch42 -p1 -b .backup42
 
 %build
 %global _default_pid_dir /run
@@ -190,9 +230,8 @@ or more physical volumes and creating one or more logical volumes
 %endif
 
 %if %{enable_lockd_dlm}
-%global configure_lockd_dlm --enable-lvmlockd-dlm
+%global configure_lockd_dlm --enable-lvmlockd-dlm --enable-lvmlockd-dlmcontrol
 %endif
-
 %if %{enable_lockd_sanlock}
 %global configure_lockd_sanlock --enable-lvmlockd-sanlock
 %endif
@@ -424,7 +463,6 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 ##############################################################################
 %package devel
 Summary: Development libraries and headers
-Group: Development/Libraries
 License: LGPLv2
 Requires: %{name} = %{?epoch}:%{version}-%{release}
 Requires: device-mapper-devel = %{?epoch}:%{device_mapper_version}-%{release}
@@ -444,15 +482,12 @@ the lvm2 libraries.
 %package libs
 Summary: Shared libraries for lvm2
 License: LGPLv2
-Group: System Environment/Libraries
 Requires: device-mapper-event = %{?epoch}:%{device_mapper_version}-%{release}
 
 %description libs
 This package contains shared lvm2 libraries for applications.
 
-%post libs -p /sbin/ldconfig
-
-%postun libs -p /sbin/ldconfig
+%ldconfig_scriptlets libs
 
 %files libs
 %{!?_licensedir:%global license %%doc}
@@ -482,7 +517,6 @@ This package contains shared lvm2 libraries for applications.
 %if %{enable_lockd_dlm} || %{enable_lockd_sanlock}
 %package lockd
 Summary: LVM locking daemon
-Group: System Environment/Base
 Requires: lvm2 = %{?epoch}:%{version}-%{release}
 %if %{enable_lockd_sanlock}
 Requires: sanlock-lib >= %{sanlock_version}
@@ -499,13 +533,13 @@ Requires(postun): systemd-units >= %{systemd_version}
 LVM commands use lvmlockd to coordinate access to shared storage.
 
 %post lockd
-%systemd_post lvm2-lvmlockd.service
+%systemd_post lvmlockd.service
 
 %preun lockd
-%systemd_preun lvm2-lvmlockd.service
+%systemd_preun lvmlockd.service
 
 %postun lockd
-%systemd_postun lvm2-lvmlockd.service
+%systemd_postun lvmlockd.service
 
 %files lockd
 %defattr(444,root,root,-)
@@ -527,7 +561,6 @@ LVM commands use lvmlockd to coordinate access to shared storage.
 
 %package -n cmirror
 Summary: Daemon for device-mapper-based clustered mirrors
-Group: System Environment/Base
 Requires: corosync >= %{corosync_version}
 Requires: device-mapper = %{?epoch}:%{device_mapper_version}-%{release}
 Requires: resource-agents >= %{resource_agents_version}
@@ -546,7 +579,6 @@ Daemon providing device-mapper-based mirrors in a shared-storage cluster.
 %package -n cmirror-standalone
 Summary: Additional files to support device-mapper-based clustered mirrors in standalone mode
 License: GPLv2
-Group: System Environment/Base
 Requires: cmirror >= %{?epoch}:%{version}-%{release}
 
 %description -n cmirror-standalone
@@ -579,7 +611,6 @@ involvement (e.g. pacemaker).
 %package dbusd
 Summary: LVM2 D-Bus daemon
 License: GPLv2
-Group: System Environment/Base
 BuildArch: noarch
 Requires: lvm2 >= %{?epoch}:%{version}-%{release}
 Requires: dbus
@@ -622,7 +653,6 @@ Daemon for access to LVM2 functionality through a D-Bus interface.
 Summary: Device mapper utility
 Version: %{device_mapper_version}
 License: GPLv2
-Group: System Environment/Base
 URL: http://sources.redhat.com/dm
 Requires: device-mapper-libs = %{?epoch}:%{device_mapper_version}-%{release}
 Requires: util-linux >= %{util_linux_version}
@@ -659,7 +689,6 @@ for the kernel device-mapper.
 Summary: Development libraries and headers for device-mapper
 Version: %{device_mapper_version}
 License: LGPLv2
-Group: Development/Libraries
 Requires: device-mapper = %{?epoch}:%{device_mapper_version}-%{release}
 Requires: pkgconfig
 
@@ -677,15 +706,12 @@ the device-mapper libraries.
 Summary: Device-mapper shared library
 Version: %{device_mapper_version}
 License: LGPLv2
-Group: System Environment/Libraries
 Requires: device-mapper = %{?epoch}:%{device_mapper_version}-%{release}
 
 %description -n device-mapper-libs
 This package contains the device-mapper shared library, libdevmapper.
 
-%post -n device-mapper-libs -p /sbin/ldconfig
-
-%postun -n device-mapper-libs -p /sbin/ldconfig
+%ldconfig_scriptlets -n device-mapper-libs
 
 %files -n device-mapper-libs
 %{!?_licensedir:%global license %%doc}
@@ -695,7 +721,6 @@ This package contains the device-mapper shared library, libdevmapper.
 
 %package -n device-mapper-event
 Summary: Device-mapper event daemon
-Group: System Environment/Base
 Version: %{device_mapper_version}
 Requires: device-mapper = %{?epoch}:%{device_mapper_version}-%{release}
 Requires: device-mapper-event-libs = %{?epoch}:%{device_mapper_version}-%{release}
@@ -732,15 +757,12 @@ fi
 Summary: Device-mapper event daemon shared library
 Version: %{device_mapper_version}
 License: LGPLv2
-Group: System Environment/Libraries
 
 %description -n device-mapper-event-libs
 This package contains the device-mapper event daemon shared library,
 libdevmapper-event.
 
-%post -n device-mapper-event-libs -p /sbin/ldconfig
-
-%postun -n device-mapper-event-libs -p /sbin/ldconfig
+%ldconfig_scriptlets -n device-mapper-event-libs
 
 %files -n device-mapper-event-libs
 %{!?_licensedir:%global license %%doc}
@@ -752,7 +774,6 @@ libdevmapper-event.
 Summary: Development libraries and headers for the device-mapper event daemon
 Version: %{device_mapper_version}
 License: LGPLv2
-Group: Development/Libraries
 Requires: device-mapper-event = %{?epoch}:%{device_mapper_version}-%{release}
 Requires: pkgconfig
 
@@ -786,6 +807,27 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Wed Sep 25 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-5
+- Fix lvmlockd is not started with sanlock running.
+
+* Sun Aug 18 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-4
+- Update tests.
+
+* Sun Aug 18 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-3
+- Remove unsupported OPTIONS+="event_timeout" udev rule from 11-dm-lvm.rules.
+- Prevent creating VGs with PVs with different logical block sizes.
+- Fix metadata writes from corrupting with large physical block size.
+
+* Wed Jul 24 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-2
+- Fix scanning of PVs with size not matching device.
+- Allow --stripe/--stripesize in mirror conversions.
+
+* Sat Jun 15 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-1
+- Update to upstream release 2.03.05.
+
+* Mon Jun 10 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.04-1
+- Update to upstream release 2.03.04.
+
 * Fri Feb 22 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.02-6
 
 * Thu Feb 07 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.02-5

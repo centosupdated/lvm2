@@ -1,0 +1,14 @@
+ WHATS_NEW | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/WHATS_NEW b/WHATS_NEW
+index cb693de..a7ccd39 100644
+--- a/WHATS_NEW
++++ b/WHATS_NEW
+@@ -1,5 +1,6 @@
+ Version 2.03.06 - 
+ ================================
++  Prevent creating VGs with PVs with different logical block sizes.
+   Fix metadata writes from corrupting with large physical block size.
+ 
+ Version 2.03.05 - 15th June 2019
