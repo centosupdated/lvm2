@@ -56,7 +56,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.05
-Release: 5%{?dist}
+Release: 5%{?dist}.0.1
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
