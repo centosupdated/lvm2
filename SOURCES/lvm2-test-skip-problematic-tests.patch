@@ -15,23 +15,24 @@ index 9bc1683..1b5608c 100755
  
  		pv = self.objs[PV_INT][0]
 diff --git a/test/shell/lvcreate-usage.sh b/test/shell/lvcreate-usage.sh
-index 6d42401..120ab4b 100644
+index b1cd515..8358218 100644
 --- a/test/shell/lvcreate-usage.sh
 +++ b/test/shell/lvcreate-usage.sh
-@@ -177,13 +177,13 @@ check lv_field $vg/$lv3 lv_read_ahead "8.00k"
- check lv_field $vg/$lv3 lv_kernel_read_ahead "8.00k"
- lvcreate -L 8 -n $lv4 --readahead auto $vg
- check lv_field $vg/$lv4 lv_read_ahead "auto"
--check lv_field $vg/$lv4 lv_kernel_read_ahead "128.00k"
-+should check lv_field $vg/$lv4 lv_kernel_read_ahead "128.00k"
+@@ -182,14 +182,14 @@ DEVICE=$(dmsetup deps -o blkdevname "$dev1" | sed -e "s,.*:\ (\(.*\)),/dev/\1,")
+ RASZ=$(( $(blockdev --getra "$DEVICE" ) / 2 ))
+ SZ="$RASZ.00k"
+ test "$RASZ" -ge 128 || SZ="128.00k"
+-check lv_field $vg/$lv4 lv_kernel_read_ahead "$SZ" --units k
++should check lv_field $vg/$lv4 lv_kernel_read_ahead "$SZ" --units k
  lvcreate -L 8 -n $lv5 -i2 --stripesize 16k --readahead auto $vg
  check lv_field $vg/$lv5 lv_read_ahead "auto"
--check lv_field $vg/$lv5 lv_kernel_read_ahead "128.00k"
-+should check lv_field $vg/$lv5 lv_kernel_read_ahead "128.00k"
+-check lv_field $vg/$lv5 lv_kernel_read_ahead "$SZ" --units k
++should check lv_field $vg/$lv5 lv_kernel_read_ahead "$SZ" --units k
  lvcreate -L 8 -n $lv6 -i2 --stripesize 128k --readahead auto $vg
  check lv_field $vg/$lv6 lv_read_ahead "auto"
--check lv_field $vg/$lv6 lv_kernel_read_ahead "512.00k"
-+should check lv_field $vg/$lv6 lv_kernel_read_ahead "512.00k"
+ test "$RASZ" -ge 512 || SZ="512.00k"
+-check lv_field $vg/$lv6 lv_kernel_read_ahead "$SZ" --units k
++should check lv_field $vg/$lv6 lv_kernel_read_ahead "$SZ" --units k
  lvremove -ff $vg
  
  #
