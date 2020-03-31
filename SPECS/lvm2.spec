@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.158
+%global device_mapper_version 1.02.164
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -27,7 +27,7 @@
 
 %global boom_pkgname lvm2-python-boom
 %global boom_version 0.9
-%global boom_release 18
+%global boom_release 25
 %global boom_summary A set of libraries and tools for managing boot loader entries
 %global boom_dir boom-%{boom_version}
 
@@ -66,8 +66,8 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.185
-Release: 2%{?dist}%{?scratch}.2
+Version: 2.02.186
+Release: 7%{?dist}%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -80,15 +80,41 @@ Patch3: lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-d
 Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
 #Patch5: lvm2-rhel7-fix-StartLimitInterval.patch
 Patch6: lvm2-rhel7-add-lvm1-and-pool-back.patch
-Patch7: lvm2-2_02_186-lvmlockd-do-not-allow-mirror-LV-to-be-activated-shar.patch
-Patch8: lvm2-2_02_186-man-updates-to-lvmlockd.patch
-Patch9: lvm2-2_02_186-cache-support-no_discard_passdown.patch
-Patch10: lvm2-2_02_186-mirror-fix-monitoring-change.patch
-Patch11: lvm2-make-generate.patch
-Patch12: lvm2-2_02_186-lvconvert-allow-stripes-stripesize-in-mirror-convers.patch
-Patch13: lvm2-2_02_186-Fix-rounding-writes-up-to-sector-size.patch
-Patch14: lvm2-make-generate-2.patch
-Patch15: lvm2-2_02_186-cov-Fix-a-leak.patch
+Patch7: lvm2-make-generate.patch
+Patch8: lvm2-2_02_187-cov-Fix-memory-leak.patch
+# BZ 1669751:
+Patch9: lvm2-2_02_187-vgcreate-vgextend-restrict-PVs-with-mixed-block-size.patch
+Patch10: lvm2-2_02_187-WHATS_NEW-vgcreate-vgextend-logical-block-size.patch
+# BZ 1622813:
+Patch11: lvm2-2_02_187-pvmove-check-if-participating-LV-is-already-exlcusiv.patch
+# BZ 1697823:
+Patch12: lvm2-2_02_187-lvconvert-improve-validation-thin-and-cache-pool-con.patch
+Patch13: lvm2-2_02_187-thin-activate-layer-pool-aas-read-only-LV.patch
+# BZ 1669751:
+Patch14: lvm2-rhel7-Change-allow_mixed_block_sizes-default-and-vsn.patch
+# BZ 1763795:
+Patch15: lvm2-2_02_187-lvmetad-fix-timeout-on-shutdown.patch
+# BZ 1647567:
+Patch16: lvm2-2_02_187-dmsetup-do-not-treat-no-groups-as-an-error-in-dmstat.patch
+# BZ 1622813:
+Patch17: lvm2-2_02_187-pvmove-detect-exclusively-active-LVs.patch
+# BZ 1753713:
+Patch18: lvm2-2_02_187-snapshot-correctly-check-device-id-of-merged-thin.patch
+Patch19: lvm2-2_02_187-snapshot-fix-checking-of-merged-thin-volume.patch
+Patch20: lvm2-2_02_187-snapshot-use-single-merging-sequence.patch
+# BZ 1642162:
+Patch21: lvm2-2_02_187-mirror-fix-leg-splitting.patch
+Patch22: lvm2-2_02_187-mirror-directly-activate-updated-mirror.patch
+# BZ 1722666:
+Patch23: lvm2-2_02_187-lvextend-fix-resizing-volumes-of-different-segtype.patch
+# BZ 1784695:
+Patch24: lvm2-2_02_187-raid-disallow-reshape-of-stacked-LVs.patch
+# BZ 1787071:
+Patch25: lvm2-2_02_187-bcache-Fix-overwriting-headers-on-incorrect-device.patch
+# BZ 1784695:
+Patch26: lvm2-2_02_187-raid-more-limitted-prohibition-of-stacked-raid-usage.patch
+Patch27: lvm2-2_02_187-raid-better-place-for-blocking-reshapes.patch
+
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -148,16 +174,27 @@ or more physical volumes and creating one or more logical volumes
 %patch4 -p1 -b .default_allow_dup
 #%%patch5 -p1 -b .startlimitinterval
 %patch6 -p1 -b .add_lvm1_and_pool
-%patch7 -p1 -b .lvmlockd_do_not_allow_mirror_LV_activation
-%patch8 -p1 -b .man_updates_to_lvmlockd
-%patch9 -p1 -b .cache_support_no_discard_passdown
-%patch10 -p1 -b .mirror_fix_monitoring_change
-%patch11 -p1 -b .generate
-%patch12 -p1 -b .allow_stripes_in_mirror_conversions
-%patch13 -p1 -b .fix_rounding_writes_up_to_sector_size
-%patch14 -p1 -b .generate2
-%patch15 -p1 -b .cov_mem_leak
-
+%patch7 -p1 -b .generate
+%patch8 -p1 -b .cov_Fix_memory_leak
+%patch9 -p1 -b .vgcreate_vgextend_restrict_PVs_with_mixed_block_size
+%patch10 -p1 -b .WHATS_NEW_vgcreate_vgextend_logical_block_size
+%patch11 -p1 -b .pvmove_check_if_participating_LV_is_already_exlcusiv
+%patch12 -p1 -b .lvconvert_improve_validation_thin_and_cache_pool_con
+%patch13 -p1 -b .thin_activate_layer_pool_aas_read_only_LV
+%patch14 -p1 -b .change_allow_mixed_block_sizes_default_and_vsn
+%patch15 -p1 -b .lvmetad_fix_timeout_on_shutdown
+%patch16 -p1 -b .dmsetup_do_not_treat_no_groups_as_an_error_in_dmstat
+%patch17 -p1 -b .pvmove_detect_exclusively_active_LVs
+%patch18 -p1 -b .snapshot_correctly_check_device_id_of_merged_thin
+%patch19 -p1 -b .snapshot_fix_checking_of_merged_thin_volume
+%patch20 -p1 -b .snapshot_use_single_merging_sequence
+%patch21 -p1 -b .mirror_fix_leg_splitting
+%patch22 -p1 -b .mirror_directly_activate_updated_mirror
+%patch23 -p1 -b .fix_resizing_volumes_of_different_segtype
+%patch24 -p1 -b .raid_disallow_reshape_of_stacked_LVs
+%patch25 -p1 -b .bcache_Fix_overwriting_headers_on_incorrect_device
+%patch26 -p1 -b .raid_more_limitted_prohibition_of_stacked_raid_usage
+%patch27 -p1 -b .raid_better_place_for_blocking_reshapes
 
 %build
 %global _default_pid_dir /run
@@ -204,7 +241,7 @@ or more physical volumes and creating one or more logical volumes
 
 %configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_dmfilemapd}
 
-make %{?_smp_mflags}
+make %{?_smp_mflags} V=1
 
 %if %{enable_boom}
 (
@@ -214,12 +251,12 @@ cd ../%{boom_dir}
 %endif
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
-make install_system_dirs DESTDIR=$RPM_BUILD_ROOT
-make install_initscripts DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
-make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=$RPM_BUILD_ROOT V=1
+make install_system_dirs DESTDIR=$RPM_BUILD_ROOT V=1
+make install_initscripts DESTDIR=$RPM_BUILD_ROOT V=1
+make install_systemd_units DESTDIR=$RPM_BUILD_ROOT V=1
+make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT V=1
+make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT V=1
 
 %if %{enable_boom}
 (
@@ -905,7 +942,7 @@ the device-mapper event library.
 %package -n %{boom_pkgname}
 Summary: %{boom_summary}
 Version: %{boom_version}
-Release: %{boom_release}%{?dist}%{?scratch}.2
+Release: %{boom_release}%{?dist}%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 BuildArch: noarch
@@ -936,12 +973,34 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
-* Tue Aug 27 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.185-2.el7_7.2
-- Fix potential memory leak.
+* Mon Feb 10 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7
+- More limited prohibition of raid reshapes.
 
-* Mon Aug 26 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.185-2.el7_7.1
-- Allow stripes in mirror conversions. 
-- Fix rounding of writes to sector size.
+* Tue Jan 14 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-6
+- Fix bug where headers of incorrect device could be overwritten.
+
+* Tue Jan 14 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-5
+- Prevent reshape of stacked LVs.
+
+* Wed Nov 27 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-4
+- Fix dmeventd failing to resize thin pool stacked on top of raid LVs.
+
+* Fri Nov 08 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-3
+- Fix lvmetad shutdown and avoid lenghty timeouts when rebooting system.
+- Change allow_mixed_block_sizes default to 1.
+
+* Tue Sep 24 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-2
+- Prevent creating VGs with PVs with different logical block sizes.
+- Pvmove runs in exlusively activating mode for exclusively active LVs.
+- Activate thin-pool layered volume as 'read-only' device.
+- Enhance validation for thin and cache pool conversion and swapping.
+
+* Tue Aug 27 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-1
+- Improve removal of cached devices.
+- Synchronize with udev when dropping snapshot.
+- Add missing device synchronization point before removing pvmove node.
+- Correctly set read_ahead for LVs when pvmove is finished.
+- Fix metadata writes from corrupting with large physical block size.
 
 * Fri Jun 21 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.185-2
 - Fix cluster conversions from linear to mirror.
