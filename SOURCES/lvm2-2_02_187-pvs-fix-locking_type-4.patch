@@ -1,0 +1,16 @@
+ lib/metadata/metadata.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/lib/metadata/metadata.c b/lib/metadata/metadata.c
+index 123f7f5..d448fd9 100644
+--- a/lib/metadata/metadata.c
++++ b/lib/metadata/metadata.c
+@@ -3435,6 +3435,8 @@ static struct volume_group *_vg_read_orphans(struct cmd_context *cmd,
+ 
+ 	dm_list_init(&head.list);
+ 
++	*consistent = 1;
++
+ 	if (!(vginfo = lvmcache_vginfo_from_vgname(orphan_vgname, NULL)))
+ 		return_NULL;
+ 
