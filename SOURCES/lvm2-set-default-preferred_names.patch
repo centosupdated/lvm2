@@ -3,7 +3,7 @@
  2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/conf/example.conf.in b/conf/example.conf.in
-index 154f621..b9cdf0c 100644
+index 05b0857..88858fc 100644
 --- a/conf/example.conf.in
 +++ b/conf/example.conf.in
 @@ -122,7 +122,8 @@ devices {
@@ -17,7 +17,7 @@ index 154f621..b9cdf0c 100644
  	# Configuration option devices/filter.
  	# Limit the block devices that are used by LVM commands.
 diff --git a/lib/config/config_settings.h b/lib/config/config_settings.h
-index e718dec..3113fe1 100644
+index 2bb72ba..dce9705 100644
 --- a/lib/config/config_settings.h
 +++ b/lib/config/config_settings.h
 @@ -269,7 +269,7 @@ cfg(devices_hints_CFG, "hints", devices_CFG_SECTION, CFG_DEFAULT_COMMENTED, CFG_

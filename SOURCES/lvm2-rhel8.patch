@@ -3,16 +3,16 @@
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/VERSION b/VERSION
-index ab284be..4661287 100644
+index c5cc2e4..49d4854 100644
 --- a/VERSION
 +++ b/VERSION
 @@ -1 +1 @@
--2.03.05(2) (2019-06-15)
-+2.03.05(2)-RHEL8 (2019-06-15)
+-2.03.08(2) (2020-02-11)
++2.03.08(2)-RHEL8 (2020-02-11)
 diff --git a/VERSION_DM b/VERSION_DM
-index bd19b7d..32999a6 100644
+index f909625..3c2949a 100644
 --- a/VERSION_DM
 +++ b/VERSION_DM
 @@ -1 +1 @@
--1.02.163 (2019-06-15)
-+1.02.163-RHEL8 (2019-06-15)
+-1.02.169 (2020-02-11)
++1.02.169-RHEL8 (2020-02-11)

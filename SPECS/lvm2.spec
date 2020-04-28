@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.163
+%global device_mapper_version 1.02.169
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -8,8 +8,9 @@
 %global enable_lvmpolld 1
 %global enable_thin 1
 %global enable_dmfilemapd 1
-%global enable_testsuite 0
+%global enable_testsuite 1
 %global enable_vdo 1
+%global enable_writecache 1
 
 %global system_release_version 23
 %global systemd_version 189-3
@@ -27,13 +28,13 @@
 %global enable_lockd_dlm %{enable_lvmlockd}
 
 %if 0%{?rhel} && 0%{?rhel} <= 8
-  %ifnarch i686 x86_64 ppc64le s390x %{arm}
+  %ifnarch i686 x86_64 ppc64le s390x
     %global enable_cluster 0
     %global enable_cmirror 0
     %global enable_lockd_dlm 0
   %endif
 
-  %ifnarch x86_64 ppc64 aarch64 %{arm}
+  %ifnarch x86_64 ppc64 aarch64
     %global enable_lockd_sanlock 0
   %endif
 %endif
@@ -55,63 +56,24 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.05
-Release: 5%{?dist}.0.1
+Version: 2.03.08
+Release: 3%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-2_03_06-config-remove-filter-typo.patch
-Patch3: lvm2-2_03_06-config-Fix-default-option-which-makes-no-sense.patch
-# RHEL7 BZ 1569431
-Patch4: lvm2-2_03_06-vgchange-don-t-fail-monitor-command-if-vg-is-exporte.patch
-Patch5: lvm2-2_03_06-metadata-include-description-with-command-in-metadat.patch
-Patch6: lvm2-2_03_06-exported-vg-handling.patch
-Patch7: lvm2-2_03_06-tests-add-exported.sh.patch
-Patch8: lvm2-2_03_06-test-Fix-unbound-variable.patch
-Patch9: lvm2-2_03_06-test-Remove-now-useless-clvmd-test.patch
-Patch10: lvm2-2_03_06-cache-warn-and-prompt-for-writeback-with-cachevol.patch
-Patch11: lvm2-2_03_06-udev-do-not-overwrite-ID_MODEL-in-69-dm-lvm-metad.ru.patch
-# BZ 1720705
-Patch12: lvm2-2_03_06-lvconvert-allow-stripes-stripesize-in-mirror-convers.patch
-# BZ 1727270
-Patch13: lvm2-2_03_06-md-component-detection-for-differing-PV-and-device-s.patch
-Patch14: lvm2-2_03_06-pvscan-fix-PV-online-when-device-has-a-different-siz.patch
-Patch15: lvm2-2_03_06-enable-full-md-component-detection-at-the-right-time.patch
-Patch16: lvm2-2_03_06-tests-extend-lvm-on-md.patch
-Patch17: lvm2-2_03_06-tests-pvscan-autoactivate-test-unmatching-dev-and-PV.patch
-Patch18: lvm2-2_03_06-pvck-fix-looping-dump-metadata_all.patch
-Patch19: lvm2-2_03_06-tests-lvm-on-md-use-variable-run-dir.patch
-Patch20: lvm2-2_03_06-tests-Fix-unbound-variable.patch
-# BZ 1732994
-Patch21: lvm2-2_03_06-Fix-rounding-writes-up-to-sector-size.patch
-Patch22: lvm2-2_03_06-tests-large-physical-sector-size.patch
-Patch23: lvm2-2_03_06-WHATS_NEW-fix-large-physical-block-size.patch
-# RHEL7 BZ 1669751
-Patch24: lvm2-2_03_06-vgcreate-vgextend-restrict-PVs-with-mixed-block-size.patch
-Patch25: lvm2-2_03_06-tests-allow-mixed-block-sizes.patch
-Patch26: lvm2-2_03_06-WHATS_NEW-vgcreate-vgextend-logical-block-size.patch
-Patch27: lvm2-2_03_06-increase-soft-open-file-limit.patch
-# Coverity and test updates:
-Patch28: lvm2-2_03_06-tests-open-file-limit.patch
-Patch29: lvm2-2_03_06-cov-ensure-cname-exists-before-derefering-it.patch
-Patch30: lvm2-2_03_06-cov-check-for-socket_path-being-set.patch
-Patch31: lvm2-2_03_06-tests-replaces-grep-q-usage.patch
-Patch32: lvm2-2_03_06-tests-fix-ra-checking.patch
-Patch33: lvm2-2_03_06-tests-add-settle-wait-before-issue-remove.patch
-Patch34: lvm2-2_03_06-tests-accept-also-value-512.patch
-Patch35: lvm2-2_03_06-tests-for-cluster-testing-we-always-need-exclusive-m.patch
-Patch36: lvm2-2_03_06-tests-simplify-some-var-settings.patch
-# Upstream BZ 1740666
-Patch37: lvm2-2_03_06-udev-remove-unsupported-OPTIONS-event_timeout-rule.patch
-# RHEL7 BZ 1560739 and related BZs
-Patch38: lvm2-2_03_06-dmeventd-avoid-bail-out-preventing-repair-in-raid-pl.patch
-Patch39: lvm2-2_03_06-build-make-generate.patch
-Patch40: lvm2-test-skip-problematic-tests.patch
-Patch41: lvm2-2_03_06-configure-Fix-setting-of-CLDFLAGS-default.patch
-# BZ 1752635
-Patch42: lvm2-2_03_06-Revert-lvmlockd-use-commonly-used-define-NOTIFYDBUS_.patch
+Patch2: lvm2-test-skip-problematic-tests.patch
+Patch3: lvm2-2_03_09-cachevol-stop-dm-errors-with-uncaching-cache-with-ca.patch
+Patch4: lvm2-2_03_09-writecache-check-if-cachevol-is-writable.patch
+Patch5: lvm2-2_03_09-thin-don-t-use-writecache-for-poolmetadata.patch
+Patch6: lvm2-2_03_09-writecache-drop-real-dm-suffix.patch
+Patch7: lvm2-2_03_09-writecache-working-real-dm-uuid-suffix-for-wcorig-lv.patch
+Patch8: lvm2-2_03_09-writecache-fix-watermark-error-message.patch
+Patch9: lvm2-2_03_09-writecache-allow-removing-wcorig-lv.patch
+# BZ 1808012:
+Patch10: lvm2-2_03_09-writecache-require-inactive-LV-to-attach.patch
+Patch11: lvm2-2_03_09-test-Can-not-attach-writecache-to-active-volume.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -179,37 +141,6 @@ or more physical volumes and creating one or more logical volumes
 %patch9 -p1 -b .backup9
 %patch10 -p1 -b .backup10
 %patch11 -p1 -b .backup11
-%patch12 -p1 -b .backup12
-%patch13 -p1 -b .backup13
-%patch14 -p1 -b .backup14
-%patch15 -p1 -b .backup15
-%patch16 -p1 -b .backup16
-%patch17 -p1 -b .backup17
-%patch18 -p1 -b .backup18
-%patch19 -p1 -b .backup19
-%patch20 -p1 -b .backup20
-%patch21 -p1 -b .backup21
-%patch22 -p1 -b .backup22
-%patch23 -p1 -b .backup23
-%patch24 -p1 -b .backup24
-%patch25 -p1 -b .backup25
-%patch26 -p1 -b .backup26
-%patch27 -p1 -b .backup27
-%patch28 -p1 -b .backup28
-%patch29 -p1 -b .backup29
-%patch30 -p1 -b .backup30
-%patch31 -p1 -b .backup31
-%patch32 -p1 -b .backup32
-%patch33 -p1 -b .backup33
-%patch34 -p1 -b .backup34
-%patch35 -p1 -b .backup35
-%patch36 -p1 -b .backup36
-%patch37 -p1 -b .backup37
-%patch38 -p1 -b .backup38
-%patch39 -p1 -b .backup39
-%patch40 -p1 -b .backup40
-%patch41 -p1 -b .backup41
-%patch42 -p1 -b .backup42
 
 %build
 %global _default_pid_dir /run
@@ -252,7 +183,11 @@ or more physical volumes and creating one or more logical volumes
 %global configure_vdo --with-vdo=internal --with-vdo-format=%{_bindir}/vdoformat
 %endif
 
-%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-fsadm --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_lvmdbusd} %{?configure_dmfilemapd} %{?configure_vdo} --disable-silent-rules
+%if %{enable_writecache}
+%global configure_writecache --with-writecache=internal
+%endif
+
+%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-fsadm --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_lvmdbusd} %{?configure_dmfilemapd} %{?configure_writecache} %{?configure_vdo} --disable-silent-rules
 
 make %{?_smp_mflags}
 
@@ -267,7 +202,6 @@ make -C test install DESTDIR=$RPM_BUILD_ROOT
 %endif
 
 %post
-/sbin/ldconfig
 %systemd_post blk-availability.service lvm2-monitor.service
 if [ "$1" = "1" ] ; then
 	# FIXME: what to do with this? We do not want to start it in a container/chroot
@@ -807,6 +741,33 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Wed Mar 18 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-3
+- Attaching writecache require inactive LV.
+
+* Mon Feb 24 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-2
+- Writecache bug fixes.
+
+* Tue Feb 11 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-1
+- VDO and writecache volume improvements.
+- Prohibit reshaping of stacked raid LVs to prevent corruption.
+
+* Fri Feb 07 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.07-2
+- VDO: Adapt for changed vdo_format output.
+
+* Sat Nov 30 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.07-1
+- Ensure minimum required region size on striped RaidLV creation.
+- Fix resize of thin-pool with data and metadata of different segtype.
+- Improve mirror type leg splitting.
+- Fix activation order when removing merged snapshot.
+- Experimental VDO support for lvmdbusd.
+- Correctly set read_ahead for LVs when pvmove is finished.
+- Add support for DM_DEVICE_GET_TARGET_VERSION into device_mapper.
+- Activate thin-pool layered volume as 'read-only' device.
+- Ignore crypto devices with UUID signature CRYPT-SUBDEV.
+- Synchronize with udev when dropping snapshot.
+- Add missing device synchronization point before removing pvmove node.
+- See WHATS_NEW for more.
+
 * Wed Sep 25 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.05-5
 - Fix lvmlockd is not started with sanlock running.
 
