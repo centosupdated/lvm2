@@ -67,7 +67,7 @@ Summary: Userland logical volume management tools
 Name: lvm2
 Epoch: 7
 Version: 2.02.186
-Release: 7%{?dist}%{?scratch}.1
+Release: 7%{?dist}%{?scratch}.2
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
@@ -116,6 +116,12 @@ Patch26: lvm2-2_02_187-raid-more-limitted-prohibition-of-stacked-raid-usage.patc
 Patch27: lvm2-2_02_187-raid-better-place-for-blocking-reshapes.patch
 # BZ 1812441:
 Patch28: lvm2-2_02_187-pvs-fix-locking_type-4.patch
+# BZ 1814004:
+Patch29: lvm2-2_02_187-pvscan-fix-activation-of-incomplete-VGs.patch
+Patch30: lvm2-2_02_187-Fix-rounding-writes-up-to-sector-size.patch
+Patch31: lvm2-2_02_187-bcache-Fix-memory-leak-in-error-path.patch
+# BZ 1822539:
+Patch32: lvm2-2_02_188-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -197,6 +203,10 @@ or more physical volumes and creating one or more logical volumes
 %patch26 -p1 -b .raid_more_limitted_prohibition_of_stacked_raid_usage
 %patch27 -p1 -b .raid_better_place_for_blocking_reshapes
 %patch28 -p1 -b .pvs_fix_locking_type_4
+%patch29 -p1 -b .pvscan_fix_activation_of_incomplete_VGs
+%patch30 -p1 -b .Fix_rounding_writes_up_to_sector_size
+%patch31 -p1 -b .bcache_Fix_memory_leak_in_error_path
+%patch32 -p1 -b .lvconvert_no_validation_for_thin_pools_not_used_by_lvm
 
 %build
 %global _default_pid_dir /run
@@ -944,7 +954,7 @@ the device-mapper event library.
 %package -n %{boom_pkgname}
 Summary: %{boom_summary}
 Version: %{boom_version}
-Release: %{boom_release}%{?dist}%{?scratch}.1
+Release: %{boom_release}%{?dist}%{?scratch}.2
 License: GPLv2
 Group: System Environment/Base
 BuildArch: noarch
@@ -975,6 +985,10 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Thu Apr 16 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7.el7_8.2
+- No validation for thin pools not used by lvm,
+- Fix activation of incomplete VGs.
+
 * Thu Mar 12 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7.el7_8.1
 - Fix failing pvs with locking_type 4.
 
