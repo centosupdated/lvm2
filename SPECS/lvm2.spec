@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.164
+%global device_mapper_version 1.02.170
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -27,7 +27,7 @@
 
 %global boom_pkgname lvm2-python-boom
 %global boom_version 0.9
-%global boom_release 20
+%global boom_release 27
 %global boom_summary A set of libraries and tools for managing boot loader entries
 %global boom_dir boom-%{boom_version}
 
@@ -66,7 +66,7 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.186
+Version: 2.02.187
 Release: 2%{?dist}%{?scratch}
 License: GPLv2
 Group: System Environment/Base
@@ -81,16 +81,10 @@ Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
 #Patch5: lvm2-rhel7-fix-StartLimitInterval.patch
 Patch6: lvm2-rhel7-add-lvm1-and-pool-back.patch
 Patch7: lvm2-make-generate.patch
-Patch8: lvm2-2_02_187-cov-Fix-memory-leak.patch
-# BZ 1669751:
-Patch9: lvm2-2_02_187-vgcreate-vgextend-restrict-PVs-with-mixed-block-size.patch
-Patch10: lvm2-2_02_187-WHATS_NEW-vgcreate-vgextend-logical-block-size.patch
-# BZ 1622813:
-Patch11: lvm2-2_02_187-pvmove-check-if-participating-LV-is-already-exlcusiv.patch
-# BZ 1697823:
-Patch12: lvm2-2_02_187-lvconvert-improve-validation-thin-and-cache-pool-con.patch
-Patch13: lvm2-2_02_187-thin-activate-layer-pool-aas-read-only-LV.patch
-
+# BZ 1806798:
+Patch8: lvm2-2_02_188-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
+# BZ 1821970:
+Patch9: lvm2-2_02_188-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -151,12 +145,8 @@ or more physical volumes and creating one or more logical volumes
 #%%patch5 -p1 -b .startlimitinterval
 %patch6 -p1 -b .add_lvm1_and_pool
 %patch7 -p1 -b .generate
-%patch8 -p1 -b .cov_Fix_memory_leak
-%patch9 -p1 -b .vgcreate_vgextend_restrict_PVs_with_mixed_block_size
-%patch10 -p1 -b .WHATS_NEW_vgcreate_vgextend_logical_block_size
-%patch11 -p1 -b .pvmove_check_if_participating_LV_is_already_exlcusiv
-%patch12 -p1 -b .lvconvert_improve_validation_thin_and_cache_pool_con
-%patch13 -p1 -b .thin_activate_layer_pool_aas_read_only_LV
+%patch8 -p1 -b .lvconvert_no_validation_for_thin_pools_not_used_by_lvm
+%patch9 -p1 -b .add_support_for_VDO_in_blkdeactivate_script
 
 %build
 %global _default_pid_dir /run
@@ -203,7 +193,7 @@ or more physical volumes and creating one or more logical volumes
 
 %configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-lvm1_fallback --enable-fsadm --with-pool=internal --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-applib --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_python} %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_lvmetad} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_dmfilemapd}
 
-make %{?_smp_mflags}
+make %{?_smp_mflags} V=1
 
 %if %{enable_boom}
 (
@@ -213,12 +203,12 @@ cd ../%{boom_dir}
 %endif
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
-make install_system_dirs DESTDIR=$RPM_BUILD_ROOT
-make install_initscripts DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
-make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=$RPM_BUILD_ROOT V=1
+make install_system_dirs DESTDIR=$RPM_BUILD_ROOT V=1
+make install_initscripts DESTDIR=$RPM_BUILD_ROOT V=1
+make install_systemd_units DESTDIR=$RPM_BUILD_ROOT V=1
+make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT V=1
+make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT V=1
 
 %if %{enable_boom}
 (
@@ -935,6 +925,33 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Thu Apr 16 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-2
+- No validation for thin pools not used by lvm,
+- Add support for VDO in blkdeactivate script.
+
+* Tue Mar 24 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-1
+- Bug fix release.
+- See WHATS_NEW file for details.
+
+* Thu Mar 12 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7.el7_8.1
+- Fix failing pvs with locking_type 4.
+
+* Mon Feb 10 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7
+- More limited prohibition of raid reshapes.
+
+* Tue Jan 14 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-6
+- Fix bug where headers of incorrect device could be overwritten.
+
+* Tue Jan 14 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-5
+- Prevent reshape of stacked LVs.
+
+* Wed Nov 27 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-4
+- Fix dmeventd failing to resize thin pool stacked on top of raid LVs.
+
+* Fri Nov 08 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-3
+- Fix lvmetad shutdown and avoid lenghty timeouts when rebooting system.
+- Change allow_mixed_block_sizes default to 1.
+
 * Tue Sep 24 2019 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-2
 - Prevent creating VGs with PVs with different logical block sizes.
 - Pvmove runs in exlusively activating mode for exclusively active LVs.

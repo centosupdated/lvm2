@@ -1,17 +1,10 @@
-From e8b1625c56aa1e2017cbcf8f7dfba30ac79396ce Mon Sep 17 00:00:00 2001
-From: Marian Csontos <mcsontos@redhat.com>
-Date: Wed, 29 Mar 2017 15:38:54 +0200
-Subject: [PATCH 4/7] 
- lvm2-drop-unavailable-libblkid-2_24-BLKID_SUBLKS_BADCSUM-for-signature-detection
-
----
  configure             | 20 ++++++++++----------
  configure.ac          |  4 ++--
  lib/device/dev-type.c |  3 +--
  3 files changed, 13 insertions(+), 14 deletions(-)
 
 diff --git a/configure b/configure
-index 4d2fb2f..f357462 100755
+index fe0e8e2..ce37d03 100755
 --- a/configure
 +++ b/configure
 @@ -12111,12 +12111,12 @@ if test -n "$BLKID_CFLAGS"; then

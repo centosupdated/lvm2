@@ -91,7 +91,7 @@
  create mode 100644 test/shell/snapshot-lvm1.sh
 
 diff --git a/configure b/configure
-index f357462..2585e58 100755
+index ce37d03..f0ad5d1 100755
 --- a/configure
 +++ b/configure
 @@ -675,6 +675,7 @@ PYTHON_BINDINGS
@@ -406,7 +406,7 @@ index be2623a..a2adfe6 100644
  #define LVMETAD_DISABLE_REASON_VGRESTORE	"VGRESTORE"
  #define LVMETAD_DISABLE_REASON_REPAIR		"REPAIR"
 diff --git a/daemons/lvmetad/lvmetad-core.c b/daemons/lvmetad/lvmetad-core.c
-index 9ae359b..3e379fe 100644
+index 76aa62c..ce85631 100644
 --- a/daemons/lvmetad/lvmetad-core.c
 +++ b/daemons/lvmetad/lvmetad-core.c
 @@ -200,12 +200,12 @@ struct vg_info {
@@ -539,7 +539,7 @@ index 1d42235..241cf09 100644
  	locking
  endif
 diff --git a/lib/activate/activate.c b/lib/activate/activate.c
-index 561a965..0790817 100644
+index fb6f545..c395d58 100644
 --- a/lib/activate/activate.c
 +++ b/lib/activate/activate.c
 @@ -37,6 +37,19 @@
@@ -563,7 +563,7 @@ index 561a965..0790817 100644
  			 struct dm_list *modules)
  {
 diff --git a/lib/activate/activate.h b/lib/activate/activate.h
-index 524d2bf..43d26d1 100644
+index 7139276..a938cb4 100644
 --- a/lib/activate/activate.h
 +++ b/lib/activate/activate.h
 @@ -91,6 +91,7 @@ int activation(void);
@@ -575,7 +575,7 @@ index 524d2bf..43d26d1 100644
  int module_present(struct cmd_context *cmd, const char *target_name);
  int target_present_version(struct cmd_context *cmd, const char *target_name,
 diff --git a/lib/cache/lvmcache.c b/lib/cache/lvmcache.c
-index 9890325..0bec548 100644
+index c12ec2b..b6a02b0 100644
 --- a/lib/cache/lvmcache.c
 +++ b/lib/cache/lvmcache.c
 @@ -22,6 +22,8 @@
@@ -587,7 +587,7 @@ index 9890325..0bec548 100644
  #include "config.h"
  
  #include "lvmetad.h"
-@@ -545,6 +547,8 @@ void lvmcache_drop_metadata(const char *vgname, int drop_precommitted)
+@@ -547,6 +549,8 @@ void lvmcache_drop_metadata(const char *vgname, int drop_precommitted)
  	/* For VG_ORPHANS, we need to invalidate all labels on orphan PVs. */
  	if (!strcmp(vgname, VG_ORPHANS)) {
  		_drop_metadata(FMT_TEXT_ORPHAN_VG_NAME, 0);
@@ -597,7 +597,7 @@ index 9890325..0bec548 100644
  		_drop_metadata(vgname, drop_precommitted);
  }
 diff --git a/lib/cache/lvmetad.c b/lib/cache/lvmetad.c
-index d7e798d..1eda567 100644
+index 61ba53e..7a85c0f 100644
 --- a/lib/cache/lvmetad.c
 +++ b/lib/cache/lvmetad.c
 @@ -38,6 +38,8 @@ static const char *_lvmetad_socket = NULL;
@@ -609,7 +609,7 @@ index d7e798d..1eda567 100644
  static struct volume_group *_lvmetad_pvscan_vg(struct cmd_context *cmd, struct volume_group *vg, const char *vgid, struct format_type *fmt);
  
  static uint64_t _monotonic_seconds(void)
-@@ -2290,6 +2292,18 @@ int lvmetad_pvscan_single(struct cmd_context *cmd, struct device *dev,
+@@ -2324,6 +2326,18 @@ int lvmetad_pvscan_single(struct cmd_context *cmd, struct device *dev,
  	if (!baton.fid)
  		goto_bad;
  
@@ -628,7 +628,7 @@ index d7e798d..1eda567 100644
  	lvmcache_foreach_mda(info, _lvmetad_pvscan_single, &baton);
  
  	if (!baton.vg)
-@@ -2454,9 +2468,11 @@ int lvmetad_pvscan_all_devs(struct cmd_context *cmd, int do_wait)
+@@ -2488,9 +2502,11 @@ int lvmetad_pvscan_all_devs(struct cmd_context *cmd, int do_wait, struct dm_list
  	}
  
  	/*
@@ -642,7 +642,7 @@ index d7e798d..1eda567 100644
  		log_debug_lvmetad("Enabling lvmetad which was previously disabled.");
  		lvmetad_clear_disabled(cmd);
  	}
-@@ -3104,6 +3120,9 @@ int lvmetad_is_disabled(struct cmd_context *cmd, const char **reason)
+@@ -3138,6 +3154,9 @@ int lvmetad_is_disabled(struct cmd_context *cmd, const char **reason)
  		} else if (strstr(reply_reason, LVMETAD_DISABLE_REASON_REPAIR)) {
  			*reason = "a repair command was run";
  
@@ -708,10 +708,10 @@ index 95fb343..3db9bb3 100644
  	/* Load any formats in shared libs if not static */
  	if (!is_static() &&
 diff --git a/lib/config/config_settings.h b/lib/config/config_settings.h
-index 02e2b29..9904a62 100644
+index 114680c..87bd8ca 100644
 --- a/lib/config/config_settings.h
 +++ b/lib/config/config_settings.h
-@@ -780,14 +780,26 @@ cfg(global_activation_CFG, "activation", global_CFG_SECTION, 0, CFG_TYPE_BOOL, D
+@@ -785,14 +785,26 @@ cfg(global_activation_CFG, "activation", global_CFG_SECTION, 0, CFG_TYPE_BOOL, D
  	"is not present in the kernel, disabling this should suppress\n"
  	"the error messages.\n")
  
@@ -5457,7 +5457,7 @@ index 0000000..5812adb
 +
 +#endif
 diff --git a/lib/format_text/export.c b/lib/format_text/export.c
-index 7866d56..e535237 100644
+index 3e294a1..ee699a7 100644
 --- a/lib/format_text/export.c
 +++ b/lib/format_text/export.c
 @@ -467,6 +467,8 @@ static int _print_vg(struct formatter *f, struct volume_group *vg)
@@ -5470,10 +5470,10 @@ index 7866d56..e535237 100644
  	if (vg->lock_type) {
  		outf(f, "lock_type = \"%s\"", vg->lock_type);
 diff --git a/lib/format_text/format-text.c b/lib/format_text/format-text.c
-index f39051c..4d0f6d5 100644
+index 026f93a..6f5d739 100644
 --- a/lib/format_text/format-text.c
 +++ b/lib/format_text/format-text.c
-@@ -2568,9 +2568,9 @@ struct format_type *create_text_format(struct cmd_context *cmd)
+@@ -2565,9 +2565,9 @@ struct format_type *create_text_format(struct cmd_context *cmd)
  	fmt->name = FMT_TEXT_NAME;
  	fmt->alias = FMT_TEXT_ALIAS;
  	fmt->orphan_vg_name = ORPHAN_VG_NAME(FMT_TEXT_NAME);
@@ -5565,10 +5565,10 @@ index 2584227..2b53553 100644
  	case LCK_LV:
  		/* All LV locks are non-blocking. */
 diff --git a/lib/metadata/lv_manip.c b/lib/metadata/lv_manip.c
-index 76451ea..9af90f9 100644
+index c8acb6c..6db8575 100644
 --- a/lib/metadata/lv_manip.c
 +++ b/lib/metadata/lv_manip.c
-@@ -6011,6 +6011,8 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
+@@ -6013,6 +6013,8 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
  		     force_t force, int suppress_remove_message)
  {
  	struct volume_group *vg;
@@ -5577,7 +5577,7 @@ index 76451ea..9af90f9 100644
  	int visible, historical;
  	struct logical_volume *pool_lv = NULL;
  	struct logical_volume *lock_lv = lv;
-@@ -6163,6 +6165,10 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
+@@ -6165,6 +6167,10 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
  		}
  
  	if (lv_is_cow(lv)) {
@@ -5588,7 +5588,7 @@ index 76451ea..9af90f9 100644
  		log_verbose("Removing snapshot volume %s.", display_lvname(lv));
  		/* vg_remove_snapshot() will preload origin/former snapshots */
  		if (!vg_remove_snapshot(lv))
-@@ -6218,10 +6224,30 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
+@@ -6220,10 +6226,30 @@ int lv_remove_single(struct cmd_context *cmd, struct logical_volume *lv,
  		}
  	}
  
@@ -5620,7 +5620,7 @@ index 76451ea..9af90f9 100644
  	/* TODO: defer when multiple LVs relased at once */
  	if (pool_lv && !update_pool_lv(pool_lv, 1)) {
 diff --git a/lib/metadata/metadata-exported.h b/lib/metadata/metadata-exported.h
-index 75caba1..2245c29 100644
+index 9c24132..5674545 100644
 --- a/lib/metadata/metadata-exported.h
 +++ b/lib/metadata/metadata-exported.h
 @@ -149,7 +149,7 @@
@@ -5652,10 +5652,10 @@ index 75caba1..2245c29 100644
  #define MIRROR_BY_SEG		0x00000001U	/* segment-by-segment mirror */
  #define MIRROR_BY_LV		0x00000002U	/* mirror using whole mimage LVs */
 diff --git a/lib/metadata/metadata.c b/lib/metadata/metadata.c
-index cb38f66..3620240 100644
+index 666ad78..d448fd9 100644
 --- a/lib/metadata/metadata.c
 +++ b/lib/metadata/metadata.c
-@@ -1011,6 +1011,8 @@ struct volume_group *vg_create(struct cmd_context *cmd, const char *vg_name)
+@@ -1055,6 +1055,8 @@ struct volume_group *vg_create(struct cmd_context *cmd, const char *vg_name)
  
  	vg->status = (RESIZEABLE_VG | LVM_READ | LVM_WRITE);
  	vg->system_id = NULL;
@@ -5664,7 +5664,7 @@ index cb38f66..3620240 100644
  
  	vg->extent_size = DEFAULT_EXTENT_SIZE * 2;
  	vg->max_lv = DEFAULT_MAX_LV;
-@@ -2969,7 +2971,7 @@ int vg_write(struct volume_group *vg)
+@@ -3013,7 +3015,7 @@ int vg_write(struct volume_group *vg)
  		return 0;
  	}
  
@@ -5673,7 +5673,7 @@ index cb38f66..3620240 100644
  		return_0;
  
  	if (!vg_mda_used_count(vg)) {
-@@ -5373,6 +5375,15 @@ int is_system_id_allowed(struct cmd_context *cmd, const char *system_id)
+@@ -5419,6 +5421,15 @@ int is_system_id_allowed(struct cmd_context *cmd, const char *system_id)
  static int _access_vg_systemid(struct cmd_context *cmd, struct volume_group *vg)
  {
  	/*
@@ -5689,7 +5689,7 @@ index cb38f66..3620240 100644
  	 * A few commands allow read-only access to foreign VGs.
  	 */
  	if (cmd->include_foreign_vgs)
-@@ -5424,6 +5435,11 @@ static int _vg_access_permitted(struct cmd_context *cmd, struct volume_group *vg
+@@ -5470,6 +5481,11 @@ static int _vg_access_permitted(struct cmd_context *cmd, struct volume_group *vg
  				uint32_t lockd_state, uint32_t *failure)
  {
  	if (!is_real_vg(vg->name)) {
@@ -5715,10 +5715,10 @@ index 9c05836..309a246 100644
  #define SEG_CANNOT_BE_ZEROED	(1ULL <<  6)
  #define SEG_MONITORED		(1ULL <<  7)
 diff --git a/lib/metadata/snapshot_manip.c b/lib/metadata/snapshot_manip.c
-index aeb739c..156b4c8 100644
+index 95a3b2b..63e3361 100644
 --- a/lib/metadata/snapshot_manip.c
 +++ b/lib/metadata/snapshot_manip.c
-@@ -337,6 +337,17 @@ int vg_remove_snapshot(struct logical_volume *cow)
+@@ -325,6 +325,17 @@ int vg_remove_snapshot(struct logical_volume *cow)
  	cow->snapshot = NULL;
  	lv_set_visible(cow);
  
@@ -5993,7 +5993,7 @@ index c2fbac6..abe193c 100644
  arg(name_ARG, 'n', "name", string_VAL, 0, 0,
      "#lvcreate\n"
 diff --git a/tools/lvconvert.c b/tools/lvconvert.c
-index 8a07a84..e66f063 100644
+index 677bed1..d0a6b02 100644
 --- a/tools/lvconvert.c
 +++ b/tools/lvconvert.c
 @@ -1816,6 +1816,11 @@ static int _lvconvert_splitsnapshot(struct cmd_context *cmd, struct logical_volu
@@ -6009,7 +6009,7 @@ index 8a07a84..e66f063 100644
  		/* FIXME: we need to create a lock for the new LV. */
  		log_error("Unable to split snapshots in VG with lock_type %s.", vg->lock_type);
 diff --git a/tools/lvmcmdline.c b/tools/lvmcmdline.c
-index 0840c65..f238b64 100644
+index 9c39f48..75a0401 100644
 --- a/tools/lvmcmdline.c
 +++ b/tools/lvmcmdline.c
 @@ -19,9 +19,11 @@
@@ -6024,7 +6024,7 @@ index 0840c65..f238b64 100644
  
  #include <signal.h>
  #include <sys/stat.h>
-@@ -2912,6 +2914,13 @@ int lvm_run_command(struct cmd_context *cmd, int argc, char **argv)
+@@ -2914,6 +2916,13 @@ int lvm_run_command(struct cmd_context *cmd, int argc, char **argv)
  		goto out;
  	}
  
@@ -6038,7 +6038,7 @@ index 0840c65..f238b64 100644
  	if (cmd->command->command_enum == lvconvert_repair_CMD) {
  		log_warn("WARNING: Not using lvmetad because of repair.");
  		lvmetad_make_unused(cmd);
-@@ -2974,7 +2983,7 @@ int lvm_run_command(struct cmd_context *cmd, int argc, char **argv)
+@@ -2976,7 +2985,7 @@ int lvm_run_command(struct cmd_context *cmd, int argc, char **argv)
  	 *   by different token values.)
  	 *
  	 * lvmetad may have been previously disabled (or disabled during the
@@ -6047,7 +6047,7 @@ index 0840c65..f238b64 100644
  	 * In this case, disable the *use* of lvmetad by this command, reverting to
  	 * disk scanning.
  	 */
-@@ -3399,6 +3408,41 @@ static int _run_script(struct cmd_context *cmd, int argc, char **argv)
+@@ -3401,6 +3410,41 @@ static int _run_script(struct cmd_context *cmd, int argc, char **argv)
  	return ret;
  }
  
@@ -6089,7 +6089,7 @@ index 0840c65..f238b64 100644
  static void _nonroot_warning(void)
  {
  	if (getuid() || geteuid())
-@@ -3488,6 +3532,19 @@ int lvm2_main(int argc, char **argv)
+@@ -3490,6 +3534,19 @@ int lvm2_main(int argc, char **argv)
  	} else
  		run_name = dm_basename(argv[0]);
  
@@ -6110,10 +6110,10 @@ index 0840c65..f238b64 100644
  	 * Decide if we are running a shell or a command or a script.  When
  	 * there is no run_name, it's a shell, when run_name is a recognized
 diff --git a/tools/pvscan.c b/tools/pvscan.c
-index c21845c..e5afe0c 100644
+index 2e7a864..9e76f52 100644
 --- a/tools/pvscan.c
 +++ b/tools/pvscan.c
-@@ -748,7 +748,7 @@ out:
+@@ -801,7 +801,7 @@ out:
   * display the PV info.
   *
   * iii. If lvmetad is being used, but has been disabled (because of
@@ -6122,7 +6122,7 @@ index c21845c..e5afe0c 100644
   * (because the device filter is different from the device filter last
   * used to populate lvmetad), then 'pvscan' will begin by rescanning
   * devices to repopulate lvmetad.  If lvmetad is enabled after the
-@@ -761,7 +761,8 @@ out:
+@@ -814,7 +814,8 @@ out:
   * attempt to repopulate the lvmetad cache by rescanning all devs
   * (regardless of whether lvmetad was previously disabled or had an
   * unmatching token.)  lvmetad may be enabled or disabled after the
@@ -6145,7 +6145,7 @@ index 1d58387..f03e5d3 100644
  }
  
 diff --git a/tools/toollib.c b/tools/toollib.c
-index 1b01ccc..81953ee 100644
+index 0c1c095..a48eea0 100644
 --- a/tools/toollib.c
 +++ b/tools/toollib.c
 @@ -14,6 +14,7 @@
@@ -6156,7 +6156,7 @@ index 1b01ccc..81953ee 100644
  #include "format-text.h"
  
  #include <sys/stat.h>
-@@ -4168,6 +4169,7 @@ static int _process_duplicate_pvs(struct cmd_context *cmd,
+@@ -4169,6 +4170,7 @@ static int _process_duplicate_pvs(struct cmd_context *cmd,
  		.fid = &dummy_fid,
  		.name = "",
  		.system_id = (char *) "",
@@ -6164,7 +6164,7 @@ index 1b01ccc..81953ee 100644
  		.pvs = DM_LIST_HEAD_INIT(dummy_vg.pvs),
  		.lvs = DM_LIST_HEAD_INIT(dummy_vg.lvs),
  		.historical_lvs = DM_LIST_HEAD_INIT(dummy_vg.historical_lvs),
-@@ -4805,6 +4807,23 @@ int pvcreate_params_from_args(struct cmd_context *cmd, struct pvcreate_params *p
+@@ -4806,6 +4808,23 @@ int pvcreate_params_from_args(struct cmd_context *cmd, struct pvcreate_params *p
  	pp->pva.label_sector = arg_int64_value(cmd, labelsector_ARG,
  					       DEFAULT_LABELSECTOR);
  
@@ -6188,7 +6188,7 @@ index 1b01ccc..81953ee 100644
  	if (arg_is_set(cmd, metadataignore_ARG))
  		pp->pva.metadataignore = arg_int_value(cmd, metadataignore_ARG,
  						   DEFAULT_PVMETADATAIGNORE);
-@@ -5164,7 +5183,10 @@ static int _pvcreate_check_single(struct cmd_context *cmd,
+@@ -5165,7 +5184,10 @@ static int _pvcreate_check_single(struct cmd_context *cmd,
  			pd->is_orphan_pv = 1;
  		}
  
@@ -6200,7 +6200,7 @@ index 1b01ccc..81953ee 100644
  	} else {
  		log_debug("Found pvcreate arg %s: device is not a PV.", pd->name);
  		/* Device is not a PV. */
-@@ -5393,7 +5415,10 @@ static int _pvremove_check_single(struct cmd_context *cmd,
+@@ -5394,7 +5416,10 @@ static int _pvremove_check_single(struct cmd_context *cmd,
  			pd->is_orphan_pv = 1;
  		}
  
@@ -6345,7 +6345,7 @@ index ca9615c..8bdf8be 100644
  			       &_vgconvert_single);
  }
 diff --git a/tools/vgscan.c b/tools/vgscan.c
-index f9fa382..1ec9083 100644
+index a1ef264..7a63996 100644
 --- a/tools/vgscan.c
 +++ b/tools/vgscan.c
 @@ -44,7 +44,7 @@ static int _vgscan_single(struct cmd_context *cmd, const char *vg_name,
