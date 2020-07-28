@@ -1,3 +1,9 @@
+From 6a078fe01b47fa165226a15263c8bd6350b1c307 Mon Sep 17 00:00:00 2001
+From: Marian Csontos <mcsontos@redhat.com>
+Date: Thu, 3 Jan 2019 13:49:08 +0100
+Subject: [PATCH 2/8] lvm2: set default preferred_names
+
+---
  conf/example.conf.in         | 3 ++-
  lib/config/config_settings.h | 2 +-
  2 files changed, 3 insertions(+), 2 deletions(-)
@@ -29,3 +35,6 @@ index 2bb72ba..dce9705 100644
  	"Select which path name to display for a block device.\n"
  	"If multiple path names exist for a block device, and LVM needs to\n"
  	"display a name for the device, the path names are matched against\n"
+-- 
+1.8.3.1
+

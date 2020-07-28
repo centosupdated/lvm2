@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.167
+%global device_mapper_version 1.02.171
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -11,6 +11,7 @@
 %global enable_testsuite 1
 %global enable_vdo 1
 %global enable_writecache 1
+%global enable_integrity 1
 
 %global system_release_version 23
 %global systemd_version 189-3
@@ -56,14 +57,26 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.07
-Release: 1%{?dist}
+Version: 2.03.09
+Release: 3%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-test-skip-problematic-tests.patch
+Patch3: lvm2-2_03_10-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
+Patch4: lvm2-2_03_10-test-repair-of-thin-pool-used-by-foreign-apps.patch
+Patch5: lvm2-2_03_10-WHATS_NEWS-update.patch
+Patch6: lvm2-2_03_10-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.patch
+Patch7: lvm2-2_03_10-Fix-scripts-lvmlocks.service.in-using-nonexistent-lock-opt-autowait.patch
+Patch8:  lvm2-2_03_10-move-pv_list-code-into-lib.patch
+Patch9:  lvm2-2_03_10-Allow-dm-integrity-to-be-used-for-raid-images.patch
+Patch10: lvm2-2_03_10-WHATS_NEW-integrity-with-raid.patch
+Patch11: lvm2-2_03_10-build-make-generate.patch
+Patch12: 0001-Merge-master-up-to-commit-53803821de16.patch
+Patch13: 0002-Merge-master-up-to-commit-be61bd6ff5c6.patch
+Patch14: 0003-Merge-master-up-to-commit-6eb9eba59bf5.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -122,6 +135,18 @@ or more physical volumes and creating one or more logical volumes
 %patch0 -p1 -b .backup0
 %patch1 -p1 -b .backup1
 %patch2 -p1 -b .backup2
+%patch3 -p1 -b .backup3
+%patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
 
 %build
 %global _default_pid_dir /run
@@ -168,7 +193,11 @@ or more physical volumes and creating one or more logical volumes
 %global configure_writecache --with-writecache=internal
 %endif
 
-%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-fsadm --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_lvmdbusd} %{?configure_dmfilemapd} %{?configure_writecache} %{?configure_vdo} --disable-silent-rules
+%if %{enable_integrity}
+%global configure_integrity --with-integrity=internal
+%endif
+
+%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-fsadm --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_lvmdbusd} %{?configure_dmfilemapd} %{?configure_writecache} %{?configure_vdo} %{?configure_integrity} --disable-silent-rules
 
 make %{?_smp_mflags}
 
@@ -722,6 +751,31 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Mon Jun 29 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-3
+- Merge fixes from upstream.
+
+* Thu May 21 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-2
+- Merge fixes from upstream.
+
+* Fri Apr 24 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-1
+- Fix support for lvconvert --repair of pools used by third party applications.
+- Fix formating of vdopool (vdo_slab_size_mb was smaller by 2 bits).
+- Fix busy loop in dmeventd.
+- Fix lvmlocks.service using incorrect option.
+
+* Wed Mar 18 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-3
+- Attaching writecache require inactive LV.
+
+* Mon Feb 24 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-2
+- Writecache bug fixes.
+
+* Tue Feb 11 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.08-1
+- VDO and writecache volume improvements.
+- Prohibit reshaping of stacked raid LVs to prevent corruption.
+
+* Fri Feb 07 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.07-2
+- VDO: Adapt for changed vdo_format output.
+
 * Sat Nov 30 2019 Marian Csontos <mcsontos@redhat.com> - 2.03.07-1
 - Ensure minimum required region size on striped RaidLV creation.
 - Fix resize of thin-pool with data and metadata of different segtype.
