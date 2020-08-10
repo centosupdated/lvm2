@@ -1,51 +1,73 @@
-From 7e80b28b83fc8829cc7d4532cc77df5d66b54f4e Mon Sep 17 00:00:00 2001
-From: David Teigland <teigland@redhat.com>
-Date: Thu, 28 May 2020 15:51:59 -0500
-Subject: [PATCH] Merge master up to commit 6eb9eba59bf5
+From d8f301b9244d93695b344c33e9ff7a116b5f17b7 Mon Sep 17 00:00:00 2001
+From: Marian Csontos <mcsontos@redhat.com>
+Date: Sun, 9 Aug 2020 16:42:09 +0200
+Subject: [PATCH] Merge master up to commit c1d136fea3d1
 
+(cherry picked from commit 4ef278fcb7c08721e973af7300fd1bff5d142398)
 ---
- WHATS_NEW                           |   1 +
- device_mapper/all.h                 |   4 +
- device_mapper/libdm-deptree.c       |  12 +
- lib/cache/lvmcache.c                |   4 +
- lib/device/bcache.c                 |   2 +-
- lib/device/dev-cache.c              |   1 +
- lib/device/dev-type.c               |  36 +-
- lib/metadata/cache_manip.c          |   4 +
- lib/metadata/integrity_manip.c      |  32 +-
- lib/metadata/lv.c                   |   3 +
- lib/metadata/lv_manip.c             |  24 +-
- lib/metadata/metadata-exported.h    |   5 +-
- lib/metadata/metadata.c             |   4 +-
- lib/metadata/snapshot_manip.c       |   2 -
- lib/metadata/writecache_manip.c     | 366 ++++++++++++++++---
- lib/report/report.c                 |  16 +
- lib/writecache/writecache.c         |  49 +++
- man/lvmcache.7_main                 |  30 +-
- man/lvs.8_end                       |   4 +
- scripts/blkdeactivate.sh.in         |   6 +
- test/shell/cachevol-cachedevice.sh  | 212 +++++++++++
- test/shell/integrity-blocksize-2.sh | 128 +++++++
- test/shell/integrity-blocksize-3.sh | 285 +++++++++++++++
- test/shell/integrity-blocksize.sh   | 108 +++++-
- test/shell/integrity-large.sh       |   3 +
- test/shell/integrity-misc.sh        |  27 +-
- test/shell/integrity.sh             |  46 ++-
- test/shell/writecache-blocksize.sh  | 342 ++++++++++++++++++
- test/shell/writecache-large.sh      | 153 ++++++++
- test/shell/writecache-split.sh      |  34 +-
- test/shell/writecache.sh            | 315 +++++++++++------
- tools/args.h                        |  17 +-
- tools/command-lines.in              | 142 +++++---
- tools/command.c                     |   3 +
- tools/lvchange.c                    |  85 +++++
- tools/lvconvert.c                   | 681 ++++++++++++++++++++++--------------
- tools/lvcreate.c                    | 153 +++++++-
- tools/lvmcmdline.c                  |   8 +
- tools/toollib.c                     | 164 +++++++++
- tools/toollib.h                     |   3 +
- tools/tools.h                       |  11 +
- 41 files changed, 2976 insertions(+), 549 deletions(-)
+ WHATS_NEW                                |  11 +-
+ conf/example.conf.in                     |   6 +-
+ daemons/lvmdbusd/cmdhandler.py           |   9 +
+ daemons/lvmdbusd/lv.py                   |  45 +-
+ daemons/lvmdbusd/manager.py              |   2 +-
+ device_mapper/all.h                      |   4 +
+ device_mapper/libdm-deptree.c            |  12 +
+ include/configure.h.in                   |   6 +-
+ lib/cache/lvmcache.c                     |   4 +
+ lib/config/config_settings.h             |   5 +-
+ lib/config/defaults.h                    |   1 +
+ lib/device/bcache.c                      |   2 +-
+ lib/device/dev-cache.c                   |   1 +
+ lib/device/dev-md.c                      | 206 ++++++---
+ lib/device/dev-type.c                    |  36 +-
+ lib/label/hints.c                        |   4 +-
+ lib/metadata/cache_manip.c               |   4 +
+ lib/metadata/integrity_manip.c           |  61 ++-
+ lib/metadata/lv.c                        |   3 +
+ lib/metadata/lv_manip.c                  | 102 +++--
+ lib/metadata/merge.c                     |   3 +-
+ lib/metadata/metadata-exported.h         |   7 +-
+ lib/metadata/metadata.c                  |   4 +-
+ lib/metadata/pool_manip.c                |   6 +-
+ lib/metadata/raid_manip.c                |   5 +
+ lib/metadata/snapshot_manip.c            |   2 -
+ lib/metadata/writecache_manip.c          | 365 ++++++++++++++--
+ lib/report/report.c                      |  18 +-
+ lib/writecache/writecache.c              |  49 +++
+ man/lvconvert.8_pregen                   |  58 +++
+ man/lvcreate.8_pregen                    | 246 ++++++++++-
+ man/lvmcache.7_main                      |  85 +++-
+ man/lvs.8_end                            |   4 +
+ man/lvs.8_pregen                         |   4 +
+ man/vgck.8_pregen                        |   9 +
+ scripts/blkdeactivate.sh.in              |   6 +
+ test/dbus/lvmdbustest.py                 |  30 ++
+ test/lib/aux.sh                          |   1 +
+ test/shell/cachevol-cachedevice.sh       | 222 ++++++++++
+ test/shell/integrity-blocksize-2.sh      | 128 ++++++
+ test/shell/integrity-blocksize-3.sh      | 285 ++++++++++++
+ test/shell/integrity-blocksize.sh        | 108 ++++-
+ test/shell/integrity-large.sh            |  23 +-
+ test/shell/integrity-misc.sh             |  27 +-
+ test/shell/integrity.sh                  |  46 +-
+ test/shell/lvconvert-m-raid1-degraded.sh |   6 +-
+ test/shell/lvcreate-signature-wiping.sh  |   7 +
+ test/shell/lvcreate-thin.sh              |  21 +
+ test/shell/writecache-blocksize.sh       | 342 +++++++++++++++
+ test/shell/writecache-large.sh           | 153 +++++++
+ test/shell/writecache-split.sh           |  34 +-
+ test/shell/writecache.sh                 | 315 +++++++++-----
+ tools/args.h                             |  17 +-
+ tools/command-lines.in                   | 145 +++---
+ tools/command.c                          |   3 +
+ tools/lvchange.c                         |  85 ++++
+ tools/lvconvert.c                        | 726 +++++++++++++++++++------------
+ tools/lvcreate.c                         | 153 ++++++-
+ tools/lvmcmdline.c                       |   8 +
+ tools/toollib.c                          | 164 +++++++
+ tools/toollib.h                          |   3 +
+ tools/tools.h                            |  11 +
+ 62 files changed, 3761 insertions(+), 697 deletions(-)
  create mode 100644 test/shell/cachevol-cachedevice.sh
  create mode 100644 test/shell/integrity-blocksize-2.sh
  create mode 100644 test/shell/integrity-blocksize-3.sh
@@ -53,16 +75,145 @@ Subject: [PATCH] Merge master up to commit 6eb9eba59bf5
  create mode 100644 test/shell/writecache-large.sh
 
 diff --git a/WHATS_NEW b/WHATS_NEW
-index c0267b7..c6dad99 100644
+index c0267b7..ac99e97 100644
 --- a/WHATS_NEW
 +++ b/WHATS_NEW
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,14 @@
  Version 2.03.10 - 
- =================================
+-=================================
++==================================
++  Add writecache and integrity support to lvmdbusd.
++  Generate unique cachevol name when default required from lvcreate.
++  Converting RAID1 volume to one with same number of legs now succeeds with a
++  warning.
++  Fix conversion to raid from striped lagging type.
++  Fix conversion to 'mirrored' mirror log with larger regionsize.
++  Zero pool metadata on allocation (disable with allocation/zero_metadata=0).
++  Failure in zeroing or wiping will fail command (bypass with -Zn, -Wn).
 +  Fix running out of free buffers for async writing for larger writes.
    Add integrity with raid capability.
    Fix support for lvconvert --repair used by foreign apps (i.e. Docker).
  
+diff --git a/conf/example.conf.in b/conf/example.conf.in
+index 88858fc..d5807e6 100644
+--- a/conf/example.conf.in
++++ b/conf/example.conf.in
+@@ -489,7 +489,7 @@ allocation {
+ 	# This configuration option does not have a default value defined.
+ 
+ 	# Configuration option allocation/thin_pool_metadata_require_separate_pvs.
+-	# Thin pool metdata and data will always use different PVs.
++	# Thin pool metadata and data will always use different PVs.
+ 	thin_pool_metadata_require_separate_pvs = 0
+ 
+ 	# Configuration option allocation/thin_pool_zero.
+@@ -527,6 +527,10 @@ allocation {
+ 	# This configuration option has an automatic default value.
+ 	# thin_pool_chunk_size_policy = "generic"
+ 
++	# Configuration option allocation/zero_metadata.
++	# Zero whole metadata area before use with thin or cache pool.
++	zero_metadata = 1
++
+ 	# Configuration option allocation/thin_pool_chunk_size.
+ 	# The minimal chunk size in KiB for thin pool volumes.
+ 	# Larger chunk sizes may improve performance for plain thin volumes,
+diff --git a/daemons/lvmdbusd/cmdhandler.py b/daemons/lvmdbusd/cmdhandler.py
+index 7d2f4c4..1c15b78 100644
+--- a/daemons/lvmdbusd/cmdhandler.py
++++ b/daemons/lvmdbusd/cmdhandler.py
+@@ -453,6 +453,15 @@ def lv_cache_lv(cache_pool_full_name, lv_full_name, cache_options):
+ 	return call(cmd)
+ 
+ 
++def lv_writecache_lv(cache_lv_full_name, lv_full_name, cache_options):
++	# lvconvert --type writecache --cachevol VG/CacheLV VG/OriginLV
++	cmd = ['lvconvert']
++	cmd.extend(options_to_cli_args(cache_options))
++	cmd.extend(['-y', '--type', 'writecache', '--cachevol',
++				cache_lv_full_name, lv_full_name])
++	return call(cmd)
++
++
+ def lv_detach_cache(lv_full_name, detach_options, destroy_cache):
+ 	cmd = ['lvconvert']
+ 	if destroy_cache:
+diff --git a/daemons/lvmdbusd/lv.py b/daemons/lvmdbusd/lv.py
+index fd46f34..edfdd0d 100644
+--- a/daemons/lvmdbusd/lv.py
++++ b/daemons/lvmdbusd/lv.py
+@@ -388,7 +388,7 @@ class LvCommon(AutomatedProperties):
+ 					'l': 'mirror log device', 'c': 'under conversion',
+ 					'V': 'thin Volume', 't': 'thin pool', 'T': 'Thin pool data',
+ 					'e': 'raid or pool metadata or pool metadata spare',
+-					'd': 'vdo pool', 'D': 'vdo pool data',
++					'd': 'vdo pool', 'D': 'vdo pool data', 'g': 'integrity',
+ 					'-': 'Unspecified'}
+ 		return self.attr_struct(0, type_map)
+ 
+@@ -743,6 +743,49 @@ class Lv(LvCommon):
+ 			cb, cbe, return_tuple=False)
+ 		cfg.worker_q.put(r)
+ 
++	@staticmethod
++	def _writecache_lv(lv_uuid, lv_name, lv_object_path, cache_options):
++		# Make sure we have a dbus object representing it
++		dbo = LvCommon.validate_dbus_object(lv_uuid, lv_name)
++
++		# Make sure we have dbus object representing lv to cache
++		lv_to_cache = cfg.om.get_object_by_path(lv_object_path)
++
++		if lv_to_cache:
++			fcn = lv_to_cache.lv_full_name()
++			rc, out, err = cmdhandler.lv_writecache_lv(
++				dbo.lv_full_name(), fcn, cache_options)
++			if rc == 0:
++				# When we cache an LV, the cache pool and the lv that is getting
++				# cached need to be removed from the object manager and
++				# re-created as their interfaces have changed!
++				mt_remove_dbus_objects((dbo, lv_to_cache))
++				cfg.load()
++
++				lv_converted = cfg.om.get_object_path_by_lvm_id(fcn)
++			else:
++				raise dbus.exceptions.DBusException(
++					LV_INTERFACE,
++					'Exit code %s, stderr = %s' % (str(rc), err))
++		else:
++			raise dbus.exceptions.DBusException(
++				LV_INTERFACE, 'LV to cache with object path %s not present!' %
++				lv_object_path)
++		return lv_converted
++
++	@dbus.service.method(
++		dbus_interface=LV_INTERFACE,
++		in_signature='oia{sv}',
++		out_signature='(oo)',
++		async_callbacks=('cb', 'cbe'))
++	def WriteCacheLv(self, lv_object, tmo, cache_options, cb, cbe):
++		r = RequestEntry(
++			tmo, Lv._writecache_lv,
++			(self.Uuid, self.lvm_id, lv_object,
++			cache_options), cb, cbe)
++		cfg.worker_q.put(r)
++
++
+ # noinspection PyPep8Naming
+ @utils.dbus_property(VDO_POOL_INTERFACE, 'OperatingMode', 's')
+ @utils.dbus_property(VDO_POOL_INTERFACE, 'CompressionState', 's')
+diff --git a/daemons/lvmdbusd/manager.py b/daemons/lvmdbusd/manager.py
+index 2857e9a..573a396 100644
+--- a/daemons/lvmdbusd/manager.py
++++ b/daemons/lvmdbusd/manager.py
+@@ -27,7 +27,7 @@ class Manager(AutomatedProperties):
+ 
+ 	@property
+ 	def Version(self):
+-		return dbus.String('1.0.0')
++		return dbus.String('1.1.0')
+ 
+ 	@staticmethod
+ 	def handle_execute(rc, out, err):
 diff --git a/device_mapper/all.h b/device_mapper/all.h
 index f00b6a5..c3c6219 100644
 --- a/device_mapper/all.h
@@ -115,6 +266,30 @@ index 9ba24cb..2722a2c 100644
  	if (seg->writecache_settings.new_key) {
  		EMIT_PARAMS(pos, " %s %s",
  			seg->writecache_settings.new_key,
+diff --git a/include/configure.h.in b/include/configure.h.in
+index 57736cc..540cee7 100644
+--- a/include/configure.h.in
++++ b/include/configure.h.in
+@@ -531,6 +531,9 @@
+ /* Define to 1 if the system has the `__builtin_clzll' built-in function */
+ #undef HAVE___BUILTIN_CLZLL
+ 
++/* Define to 1 to include built-in support for integrity. */
++#undef INTEGRITY_INTERNAL
++
+ /* Internalization package */
+ #undef INTL_PACKAGE
+ 
+@@ -678,9 +681,6 @@
+ /* Define to 1 to include built-in support for writecache. */
+ #undef WRITECACHE_INTERNAL
+ 
+-/* Define to 1 to include built-in support for integrity. */
+-#undef INTEGRITY_INTERNAL
+-
+ /* Define to get access to GNU/Linux extension */
+ #undef _GNU_SOURCE
+ 
 diff --git a/lib/cache/lvmcache.c b/lib/cache/lvmcache.c
 index 6cb5ff0..b1d05fb 100644
 --- a/lib/cache/lvmcache.c
@@ -137,6 +312,41 @@ index 6cb5ff0..b1d05fb 100644
  		_drop_vginfo(info, vginfo); /* remove from vginfo->infos */
  		dm_list_add(&vginfo->outdated_infos, &info->list);
  	}
+diff --git a/lib/config/config_settings.h b/lib/config/config_settings.h
+index dce9705..b38ca11 100644
+--- a/lib/config/config_settings.h
++++ b/lib/config/config_settings.h
+@@ -626,7 +626,7 @@ cfg(allocation_cache_pool_max_chunks_CFG, "cache_pool_max_chunks", allocation_CF
+ 	"Using cache pool with more chunks may degrade cache performance.\n")
+ 
+ cfg(allocation_thin_pool_metadata_require_separate_pvs_CFG, "thin_pool_metadata_require_separate_pvs", allocation_CFG_SECTION, 0, CFG_TYPE_BOOL, DEFAULT_THIN_POOL_METADATA_REQUIRE_SEPARATE_PVS, vsn(2, 2, 89), NULL, 0, NULL,
+-	"Thin pool metdata and data will always use different PVs.\n")
++	"Thin pool metadata and data will always use different PVs.\n")
+ 
+ cfg(allocation_thin_pool_zero_CFG, "thin_pool_zero", allocation_CFG_SECTION, CFG_PROFILABLE | CFG_PROFILABLE_METADATA | CFG_DEFAULT_COMMENTED, CFG_TYPE_BOOL, DEFAULT_THIN_POOL_ZERO, vsn(2, 2, 99), NULL, 0, NULL,
+ 	"Thin pool data chunks are zeroed before they are first used.\n"
+@@ -657,6 +657,9 @@ cfg(allocation_thin_pool_chunk_size_policy_CFG, "thin_pool_chunk_size_policy", a
+ 	"    512KiB.\n"
+ 	"#\n")
+ 
++cfg(allocation_zero_metadata_CFG, "zero_metadata", allocation_CFG_SECTION, 0, CFG_TYPE_BOOL, DEFAULT_ZERO_METADATA, vsn(2, 3, 10), NULL, 0, NULL,
++	"Zero whole metadata area before use with thin or cache pool.\n")
++
+ cfg_runtime(allocation_thin_pool_chunk_size_CFG, "thin_pool_chunk_size", allocation_CFG_SECTION, CFG_PROFILABLE | CFG_PROFILABLE_METADATA | CFG_DEFAULT_UNDEFINED, CFG_TYPE_INT, vsn(2, 2, 99), 0, NULL,
+ 	"The minimal chunk size in KiB for thin pool volumes.\n"
+ 	"Larger chunk sizes may improve performance for plain thin volumes,\n"
+diff --git a/lib/config/defaults.h b/lib/config/defaults.h
+index be4f5ff..708a575 100644
+--- a/lib/config/defaults.h
++++ b/lib/config/defaults.h
+@@ -129,6 +129,7 @@
+ #define DEFAULT_THIN_POOL_DISCARDS "passdown"
+ #define DEFAULT_THIN_POOL_ZERO 1
+ #define DEFAULT_POOL_METADATA_SPARE 1 /* thin + cache */
++#define DEFAULT_ZERO_METADATA 1		/* thin + cache */
+ 
+ #ifdef CACHE_CHECK_NEEDS_CHECK
+ #  define DEFAULT_CACHE_CHECK_OPTION1 "-q"
 diff --git a/lib/device/bcache.c b/lib/device/bcache.c
 index a7d8055..7e7e185 100644
 --- a/lib/device/bcache.c
@@ -162,6 +372,268 @@ index 6af559c..c3f7c49 100644
  	dev->read_ahead = -1;
  
  	dev->ext.enabled = 0;
+diff --git a/lib/device/dev-md.c b/lib/device/dev-md.c
+index 9d0a363..23ce41a 100644
+--- a/lib/device/dev-md.c
++++ b/lib/device/dev-md.c
+@@ -16,6 +16,7 @@
+ #include "lib/misc/lib.h"
+ #include "lib/device/dev-type.h"
+ #include "lib/mm/xlate.h"
++#include "lib/misc/crc.h"
+ #ifdef UDEV_SYNC_SUPPORT
+ #include <libudev.h> /* for MD detection using udev db records */
+ #include "lib/device/dev-ext-udev-constants.h"
+@@ -48,44 +49,89 @@ static int _dev_has_md_magic(struct device *dev, uint64_t sb_offset)
+ 	return 0;
+ }
+ 
+-/*
+- * Calculate the position of the superblock.
+- * It is always aligned to a 4K boundary and
+- * depending on minor_version, it can be:
+- * 0: At least 8K, but less than 12K, from end of device
+- * 1: At start of device
+- * 2: 4K from start of device.
+- */
+-typedef enum {
+-	MD_MINOR_VERSION_MIN,
+-	MD_MINOR_V0 = MD_MINOR_VERSION_MIN,
+-	MD_MINOR_V1,
+-	MD_MINOR_V2,
+-	MD_MINOR_VERSION_MAX = MD_MINOR_V2
+-} md_minor_version_t;
+-
+-static uint64_t _v1_sb_offset(uint64_t size, md_minor_version_t minor_version)
++#define IMSM_SIGNATURE "Intel Raid ISM Cfg Sig. "
++#define IMSM_SIG_LEN (strlen(IMSM_SIGNATURE))
++
++static int _dev_has_imsm_magic(struct device *dev, uint64_t devsize_sectors)
+ {
+-	uint64_t sb_offset;
++	char imsm_signature[IMSM_SIG_LEN];
++	uint64_t off = (devsize_sectors * 512) - 1024;
+ 
+-	switch(minor_version) {
+-	case MD_MINOR_V0:
+-		sb_offset = (size - 8 * 2) & ~(4 * 2 - 1ULL);
+-		break;
+-	case MD_MINOR_V1:
+-		sb_offset = 0;
+-		break;
+-	case MD_MINOR_V2:
+-		sb_offset = 4 * 2;
+-		break;
+-	default:
+-		log_warn(INTERNAL_ERROR "WARNING: Unknown minor version %d.",
+-			 minor_version);
++	if (!dev_read_bytes(dev, off, IMSM_SIG_LEN, imsm_signature))
++		return_0;
++
++	if (!memcmp(imsm_signature, IMSM_SIGNATURE, IMSM_SIG_LEN))
++		return 1;
++
++	return 0;
++}
++
++#define DDF_MAGIC 0xDE11DE11
++struct ddf_header {
++	uint32_t magic;
++	uint32_t crc;
++	char guid[24];
++	char revision[8];
++	char padding[472];
++};
++
++static int _dev_has_ddf_magic(struct device *dev, uint64_t devsize_sectors, uint64_t *sb_offset)
++{
++	struct ddf_header hdr;
++	uint32_t crc, our_crc;
++	uint64_t off;
++	uint64_t devsize_bytes = devsize_sectors * 512;
++
++	if (devsize_bytes < 0x30000)
+ 		return 0;
++
++	/* 512 bytes before the end of device (from libblkid) */
++	off = ((devsize_bytes / 0x200) - 1) * 0x200;
++
++	if (!dev_read_bytes(dev, off, 512, &hdr))
++		return_0;
++
++	if ((hdr.magic == cpu_to_be32(DDF_MAGIC)) ||
++	    (hdr.magic == cpu_to_le32(DDF_MAGIC))) {
++		crc = hdr.crc;
++		hdr.crc = 0xffffffff;
++		our_crc = calc_crc(0, (const uint8_t *)&hdr, 512);
++
++		if ((cpu_to_be32(our_crc) == crc) ||
++		    (cpu_to_le32(our_crc) == crc)) {
++			*sb_offset = off;
++			return 1;
++		} else {
++			log_debug_devs("Found md ddf magic at %llu wrong crc %x disk %x %s",
++				       (unsigned long long)off, our_crc, crc, dev_name(dev));
++			return 0;
++		}
++	}
++
++	/* 128KB before the end of device (from libblkid) */
++	off = ((devsize_bytes / 0x200) - 257) * 0x200;
++
++	if (!dev_read_bytes(dev, off, 512, &hdr))
++		return_0;
++
++	if ((hdr.magic == cpu_to_be32(DDF_MAGIC)) ||
++	    (hdr.magic == cpu_to_le32(DDF_MAGIC))) {
++		crc = hdr.crc;
++		hdr.crc = 0xffffffff;
++		our_crc = calc_crc(0, (const uint8_t *)&hdr, 512);
++
++		if ((cpu_to_be32(our_crc) == crc) ||
++		    (cpu_to_le32(our_crc) == crc)) {
++			*sb_offset = off;
++			return 1;
++		} else {
++			log_debug_devs("Found md ddf magic at %llu wrong crc %x disk %x %s",
++				       (unsigned long long)off, our_crc, crc, dev_name(dev));
++			return 0;
++		}
+ 	}
+-	sb_offset <<= SECTOR_SHIFT;
+ 
+-	return sb_offset;
++	return 0;
+ }
+ 
+ /*
+@@ -130,7 +176,6 @@ static int _udev_dev_is_md_component(struct device *dev)
+  */
+ static int _native_dev_is_md_component(struct device *dev, uint64_t *offset_found, int full)
+ {
+-	md_minor_version_t minor;
+ 	uint64_t size, sb_offset;
+ 	int ret;
+ 
+@@ -146,9 +191,9 @@ static int _native_dev_is_md_component(struct device *dev, uint64_t *offset_foun
+ 		return 0;
+ 
+ 	/*
+-	 * Old md versions locate the magic number at the end of the device.
+-	 * Those checks can't be satisfied with the initial bcache data, and
+-	 * would require an extra read i/o at the end of every device.  Issuing
++	 * Some md versions locate the magic number at the end of the device.
++	 * Those checks can't be satisfied with the initial scan data, and
++	 * require an extra read i/o at the end of every device.  Issuing
+ 	 * an extra read to every device in every command, just to check for
+ 	 * the old md format is a bad tradeoff.
+ 	 *
+@@ -159,42 +204,81 @@ static int _native_dev_is_md_component(struct device *dev, uint64_t *offset_foun
+ 	 * and set it for commands that could possibly write to an md dev
+ 	 * (pvcreate/vgcreate/vgextend).
+ 	 */
+-	if (!full) {
+-		sb_offset = 0;
+-		if (_dev_has_md_magic(dev, sb_offset)) {
+-			log_debug_devs("Found md magic number at offset 0 of %s.", dev_name(dev));
+-			ret = 1;
+-			goto out;
+-		}
+ 
+-		sb_offset = 8 << SECTOR_SHIFT;
+-		if (_dev_has_md_magic(dev, sb_offset)) {
+-			log_debug_devs("Found md magic number at offset %d of %s.", (int)sb_offset, dev_name(dev));
+-			ret = 1;
+-			goto out;
+-		}
++	/*
++	 * md superblock version 1.1 at offset 0 from start
++	 */
++
++	if (_dev_has_md_magic(dev, 0)) {
++		log_debug_devs("Found md magic number at offset 0 of %s.", dev_name(dev));
++		ret = 1;
++		goto out;
++	}
+ 
++	/*
++	 * md superblock version 1.2 at offset 4KB from start
++	 */
++
++	if (_dev_has_md_magic(dev, 4096)) {
++		log_debug_devs("Found md magic number at offset 4096 of %s.", dev_name(dev));
++		ret = 1;
++		goto out;
++	}
++
++	if (!full) {
+ 		ret = 0;
+ 		goto out;
+ 	}
+ 
+-	/* Check if it is an md component device. */
+-	/* Version 0.90.0 */
++	/*
++	 * Handle superblocks at the end of the device.
++	 */
++
++	/*
++	 * md superblock version 0 at 64KB from end of device
++	 * (after end is aligned to 64KB)
++	 */
++
+ 	sb_offset = MD_NEW_SIZE_SECTORS(size) << SECTOR_SHIFT;
++
+ 	if (_dev_has_md_magic(dev, sb_offset)) {
++		log_debug_devs("Found md magic number at offset %llu of %s.", (unsigned long long)sb_offset, dev_name(dev));
+ 		ret = 1;
+ 		goto out;
+ 	}
+ 
+-	minor = MD_MINOR_VERSION_MIN;
+-	/* Version 1, try v1.0 -> v1.2 */
+-	do {
+-		sb_offset = _v1_sb_offset(size, minor);
+-		if (_dev_has_md_magic(dev, sb_offset)) {
+-			ret = 1;
+-			goto out;
+-		}
+-	} while (++minor <= MD_MINOR_VERSION_MAX);
++	/*
++	 * md superblock version 1.0 at 8KB from end of device
++	 */
++
++	sb_offset = ((size - 8 * 2) & ~(4 * 2 - 1ULL)) << SECTOR_SHIFT;
++
++	if (_dev_has_md_magic(dev, sb_offset)) {
++		log_debug_devs("Found md magic number at offset %llu of %s.", (unsigned long long)sb_offset, dev_name(dev));
++		ret = 1;
++		goto out;
++	}
++
++	/*
++	 * md imsm superblock 1K from end of device
++	 */
++
++	if (_dev_has_imsm_magic(dev, size)) {
++		log_debug_devs("Found md imsm magic number at offset %llu of %s.", (unsigned long long)sb_offset, dev_name(dev));
++		sb_offset = 1024;
++		ret = 1;
++		goto out;
++	}
++
++	/*
++	 * md ddf superblock 512 bytes from end, or 128KB from end
++	 */
++
++	if (_dev_has_ddf_magic(dev, size, &sb_offset)) {
++		log_debug_devs("Found md ddf magic number at offset %llu of %s.", (unsigned long long)sb_offset, dev_name(dev));
++		ret = 1;
++		goto out;
++	}
+ 
+ 	ret = 0;
+ out:
 diff --git a/lib/device/dev-type.c b/lib/device/dev-type.c
 index deb5d6a..896821d 100644
 --- a/lib/device/dev-type.c
@@ -215,6 +687,22 @@ index deb5d6a..896821d 100644
  	*fs_block_size = 0;
  	return 0;
  }
+diff --git a/lib/label/hints.c b/lib/label/hints.c
+index 9546f48..efa02f7 100644
+--- a/lib/label/hints.c
++++ b/lib/label/hints.c
+@@ -801,10 +801,8 @@ static int _read_hint_file(struct cmd_context *cmd, struct dm_list *hints, int *
+ 	if (fclose(fp))
+ 		stack;
+ 
+-	if (!ret) {
+-		free_hints(hints);
++	if (!ret)
+ 		return 0;
+-	}
+ 
+ 	if (!found)
+ 		return 1;
 diff --git a/lib/metadata/cache_manip.c b/lib/metadata/cache_manip.c
 index 49b3850..a786e8b 100644
 --- a/lib/metadata/cache_manip.c
@@ -231,10 +719,63 @@ index 49b3850..a786e8b 100644
  			meta_size = min_meta_size;
  
 diff --git a/lib/metadata/integrity_manip.c b/lib/metadata/integrity_manip.c
-index 7942be0..3344527 100644
+index 7942be0..3322a21 100644
 --- a/lib/metadata/integrity_manip.c
 +++ b/lib/metadata/integrity_manip.c
-@@ -278,7 +278,7 @@ int lv_remove_integrity_from_raid(struct logical_volume *lv)
+@@ -21,7 +21,6 @@
+ #include "lib/metadata/segtype.h"
+ #include "lib/activate/activate.h"
+ #include "lib/config/defaults.h"
+-#include "lib/activate/dev_manager.h"
+ 
+ #define DEFAULT_TAG_SIZE 4 /* bytes */
+ #define DEFAULT_MODE 'J'
+@@ -29,6 +28,7 @@
+ #define DEFAULT_BLOCK_SIZE 512
+ 
+ #define ONE_MB_IN_BYTES 1048576
++#define ONE_GB_IN_BYTES 1073741824
+ 
+ int lv_is_integrity_origin(const struct logical_volume *lv)
+ {
+@@ -46,10 +46,35 @@ int lv_is_integrity_origin(const struct logical_volume *lv)
+ /*
+  * Every 500M of data needs 4M of metadata.
+  * (From trial and error testing.)
++ *
++ * plus some initial space for journals.
++ * (again from trial and error testing.)
+  */
+ static uint64_t _lv_size_bytes_to_integrity_meta_bytes(uint64_t lv_size_bytes)
+ {
+-	return ((lv_size_bytes / (500 * ONE_MB_IN_BYTES)) + 1) * (4 * ONE_MB_IN_BYTES);
++	uint64_t meta_bytes;
++	uint64_t initial_bytes;
++
++	/* Every 500M of data needs 4M of metadata. */
++	meta_bytes = ((lv_size_bytes / (500 * ONE_MB_IN_BYTES)) + 1) * (4 * ONE_MB_IN_BYTES);
++
++	/*
++	 * initial space used for journals
++	 * lv_size <= 512M -> 4M
++	 * lv_size <= 1G   -> 8M
++	 * lv_size <= 4G   -> 32M
++	 * lv_size > 4G    -> 64M
++	 */
++	if (lv_size_bytes <= (512 * ONE_MB_IN_BYTES))
++		initial_bytes = 4 * ONE_MB_IN_BYTES;
++	else if (lv_size_bytes <= ONE_GB_IN_BYTES)
++		initial_bytes = 8 * ONE_MB_IN_BYTES;
++	else if (lv_size_bytes <= (4ULL * ONE_GB_IN_BYTES))
++		initial_bytes = 32 * ONE_MB_IN_BYTES;
++	else if (lv_size_bytes > (4ULL * ONE_GB_IN_BYTES))
++		initial_bytes = 64 * ONE_MB_IN_BYTES;
++
++	return meta_bytes + initial_bytes;
+ }
+ 
+ /*
+@@ -278,7 +303,7 @@ int lv_remove_integrity_from_raid(struct logical_volume *lv)
  	return 1;
  }
  
@@ -243,7 +784,7 @@ index 7942be0..3344527 100644
  				     struct integrity_settings *settings,
  				     int lbs_4k, int lbs_512, int pbs_4k, int pbs_512)
  {
-@@ -375,7 +375,13 @@ static int _set_integrity_block_size(struct cmd_context *cmd, struct logical_vol
+@@ -375,7 +400,13 @@ static int _set_integrity_block_size(struct cmd_context *cmd, struct logical_vol
  		}
  
  		if (!settings->block_size) {
@@ -258,7 +799,7 @@ index 7942be0..3344527 100644
  				settings->block_size = fs_block_size;
  			else
  				settings->block_size = 4096; /* dm-integrity max is 4096 */
-@@ -587,13 +593,33 @@ int lv_add_integrity_to_raid(struct logical_volume *lv, struct integrity_setting
+@@ -587,13 +618,33 @@ int lv_add_integrity_to_raid(struct logical_volume *lv, struct integrity_setting
  		}
  	}
  
@@ -308,7 +849,7 @@ index 4ee58b4..fac47e5 100644
  		repstr[8] = 'X'; /* Unknown */
  
 diff --git a/lib/metadata/lv_manip.c b/lib/metadata/lv_manip.c
-index 1311f70..1642b90 100644
+index 1311f70..f0ba3f0 100644
 --- a/lib/metadata/lv_manip.c
 +++ b/lib/metadata/lv_manip.c
 @@ -5066,6 +5066,7 @@ static int _lvresize_check(struct logical_volume *lv,
@@ -363,8 +904,154 @@ index 1311f70..1642b90 100644
  			  display_lvname(lock_lv));
  		vg_revert(vg);
  	} else if (!(r = vg_commit(vg)))
+@@ -7556,20 +7576,22 @@ int wipe_lv(struct logical_volume *lv, struct wipe_params wp)
+ 	struct device *dev;
+ 	char name[PATH_MAX];
+ 	uint64_t zero_sectors;
++	int zero_metadata = wp.is_metadata ?
++		find_config_tree_bool(lv->vg->cmd, allocation_zero_metadata_CFG, NULL) : 0;
+ 
+-	if (!wp.do_zero && !wp.do_wipe_signatures)
++	if (!wp.do_zero && !wp.do_wipe_signatures && !wp.is_metadata)
+ 		/* nothing to do */
+ 		return 1;
+ 
+ 	if (!lv_is_active(lv)) {
+-		log_error("Volume \"%s/%s\" is not active locally (volume_list activation filter?).",
+-			  lv->vg->name, lv->name);
++		log_error("Volume %s is not active locally (volume_list activation filter?).",
++			  display_lvname(lv));
+ 		return 0;
+ 	}
+ 
+ 	/* Wait until devices are available */
+ 	if (!sync_local_dev_names(lv->vg->cmd)) {
+-		log_error("Failed to sync local devices before wiping LV %s.",
++		log_error("Failed to sync local devices before wiping volume %s.",
+ 			  display_lvname(lv));
+ 		return 0;
+ 	}
+@@ -7593,40 +7615,59 @@ int wipe_lv(struct logical_volume *lv, struct wipe_params wp)
+ 	}
+ 
+ 	if (!label_scan_open_rw(dev)) {
+-		log_error("Failed to open %s/%s for wiping and zeroing.", lv->vg->name, lv->name);
+-		goto out;
++		log_error("Failed to open %s for wiping and zeroing.", display_lvname(lv));
++		return 0;
+ 	}
+ 
+ 	if (wp.do_wipe_signatures) {
+-		log_verbose("Wiping known signatures on logical volume \"%s/%s\"",
+-			    lv->vg->name, lv->name);
++		log_verbose("Wiping known signatures on logical volume %s.",
++			    display_lvname(lv));
+ 		if (!wipe_known_signatures(lv->vg->cmd, dev, name, 0,
+ 					   TYPE_DM_SNAPSHOT_COW,
+-					   wp.yes, wp.force, NULL))
+-			stack;
++					   wp.yes, wp.force, NULL)) {
++			log_error("Filed to wipe signatures of logical volume %s.",
++				  display_lvname(lv));
++			return 0;
++		}
+ 	}
+ 
+-	if (wp.do_zero) {
+-		zero_sectors = wp.zero_sectors ? : UINT64_C(4096) >> SECTOR_SHIFT;
+-
+-		if (zero_sectors > lv->size)
++	if (wp.do_zero || wp.is_metadata) {
++		zero_metadata = !wp.is_metadata ? 0 :
++			find_config_tree_bool(lv->vg->cmd, allocation_zero_metadata_CFG, NULL);
++		if (zero_metadata) {
++			log_debug("Metadata logical volume %s will be fully zeroed.",
++				  display_lvname(lv));
+ 			zero_sectors = lv->size;
++		} else {
++			if (wp.is_metadata) /* Verbosely notify metadata will not be fully zeroed */
++				log_verbose("Metadata logical volume %s not fully zeroed and may contain stale data.",
++					    display_lvname(lv));
++			zero_sectors = UINT64_C(4096) >> SECTOR_SHIFT;
++			if (wp.zero_sectors > zero_sectors)
++				zero_sectors = wp.zero_sectors;
+ 
+-		log_verbose("Initializing %s of logical volume \"%s/%s\" with value %d.",
+-			    display_size(lv->vg->cmd, zero_sectors),
+-			    lv->vg->name, lv->name, wp.zero_value);
++			if (zero_sectors > lv->size)
++				zero_sectors = lv->size;
++		}
+ 
+-		if (!wp.zero_value) {
+-			if (!dev_write_zeros(dev, UINT64_C(0), (size_t) zero_sectors << SECTOR_SHIFT))
+-				stack;
+-		} else {
+-			if (!dev_set_bytes(dev, UINT64_C(0), (size_t) zero_sectors << SECTOR_SHIFT, (uint8_t)wp.zero_value))
+-				stack;
++		log_verbose("Initializing %s of logical volume %s with value %d.",
++			    display_size(lv->vg->cmd, zero_sectors),
++			    display_lvname(lv), wp.zero_value);
++
++		if ((!wp.is_metadata &&
++		     wp.zero_value && !dev_set_bytes(dev, UINT64_C(0),
++						     (size_t) zero_sectors << SECTOR_SHIFT,
++						     (uint8_t)wp.zero_value)) ||
++		    !dev_write_zeros(dev, UINT64_C(0), (size_t) zero_sectors << SECTOR_SHIFT)) {
++			log_error("Failed to initialize %s of logical volume %s with value %d.",
++				  display_size(lv->vg->cmd, zero_sectors),
++				  display_lvname(lv), wp.zero_value);
++			return 0;
+ 		}
+ 	}
+ 
+ 	label_scan_invalidate(dev);
+-out:
++
+ 	lv->status &= ~LV_NOSCAN;
+ 
+ 	return 1;
+@@ -7690,12 +7731,10 @@ int activate_and_wipe_lvlist(struct dm_list *lv_list, int commit)
+ 		}
+ 
+ 	dm_list_iterate_items(lvl, lv_list) {
+-		log_verbose("Wiping metadata area %s.", display_lvname(lvl->lv));
+ 		/* Wipe any know signatures */
+-		if (!wipe_lv(lvl->lv, (struct wipe_params) { .do_wipe_signatures = 1, .do_zero = 1, .zero_sectors = 1 })) {
+-			log_error("Failed to wipe %s.", display_lvname(lvl->lv));
++		if (!wipe_lv(lvl->lv, (struct wipe_params) { .do_zero = 1 /* TODO: is_metadata = 1 */ })) {
+ 			r = 0;
+-			goto out;
++			goto_out;
+ 		}
+ 	}
+ out:
+@@ -8440,7 +8479,8 @@ static struct logical_volume *_lv_create_an_lv(struct volume_group *vg,
+ 				     .do_zero = lp->zero,
+ 				     .do_wipe_signatures = lp->wipe_signatures,
+ 				     .yes = lp->yes,
+-				     .force = lp->force
++				     .force = lp->force,
++				     .is_metadata = lp->is_metadata,
+ 			     })) {
+ 			log_error("Aborting. Failed to wipe %s.", lp->snapshot
+ 				  ? "snapshot exception store" : "start of new LV");
+diff --git a/lib/metadata/merge.c b/lib/metadata/merge.c
+index ecd55ef..1d47449 100644
+--- a/lib/metadata/merge.c
++++ b/lib/metadata/merge.c
+@@ -441,7 +441,8 @@ static void _check_lv_segment(struct logical_volume *lv, struct lv_segment *seg,
+ 		if (seg_is_mirror(seg)) {
+ 			if (!seg->region_size)
+ 				seg_error("region size is zero");
+-			else if (seg->region_size > seg->lv->size)
++			/* Avoid regionsize check in case of 'mirrored' mirror log or larger than mlog regionsize will fail */
++			else if (!strstr(seg->lv->name, "_mlog") && (seg->region_size > seg->lv->size))
+ 				seg_error("region size is bigger then LV itself");
+ 			else if (!is_power_of_2(seg->region_size))
+ 				seg_error("region size is non power of 2");
 diff --git a/lib/metadata/metadata-exported.h b/lib/metadata/metadata-exported.h
-index 083f74a..0cc5f37 100644
+index 083f74a..06ea757 100644
 --- a/lib/metadata/metadata-exported.h
 +++ b/lib/metadata/metadata-exported.h
 @@ -89,8 +89,7 @@
@@ -377,15 +1064,24 @@ index 083f74a..0cc5f37 100644
  #define INTEGRITY_METADATA	UINT64_C(0x0000000004000000)    /* LV - Internal use only */
  #define VIRTUAL_ORIGIN		UINT64_C(0x0000000008000000)	/* LV - internal use only */
  
-@@ -955,6 +954,7 @@ struct lvcreate_params {
+@@ -804,6 +803,7 @@ struct wipe_params {
+ 	int do_wipe_signatures;	/* should we wipe known signatures found on LV? */
+ 	int yes;		/* answer yes automatically to all questions */
+ 	force_t force;		/* force mode */
++	int is_metadata;	/* wipe volume is metadata LV */
+ };
+ 
+ /* Zero out LV and/or wipe signatures */
+@@ -955,6 +955,8 @@ struct lvcreate_params {
  	int thin_chunk_size_calc_policy;
  	unsigned suppress_zero_warn : 1;
  	unsigned needs_lockd_init : 1;
 +	unsigned ignore_type : 1;
++	unsigned is_metadata : 1; /* created LV will be used as metadata LV (and can be zeroed) */
  
  	const char *vg_name; /* only-used when VG is not yet opened (in /tools) */
  	const char *lv_name; /* all */
-@@ -1097,6 +1097,7 @@ int lv_is_cow(const struct logical_volume *lv);
+@@ -1097,6 +1099,7 @@ int lv_is_cow(const struct logical_volume *lv);
  int lv_is_cache_origin(const struct logical_volume *lv);
  int lv_is_writecache_origin(const struct logical_volume *lv);
  int lv_is_writecache_cachevol(const struct logical_volume *lv);
@@ -409,6 +1105,53 @@ index 4b8dce9..c0d4206 100644
  
  	vg = NULL;
  
+diff --git a/lib/metadata/pool_manip.c b/lib/metadata/pool_manip.c
+index bed51f1..23b5b63 100644
+--- a/lib/metadata/pool_manip.c
++++ b/lib/metadata/pool_manip.c
+@@ -545,8 +545,8 @@ int create_pool(struct logical_volume *pool_lv,
+ 				  display_lvname(pool_lv));
+ 			goto bad;
+ 		}
+-		/* Clear 4KB of pool metadata device. */
+-		if (!(r = wipe_lv(pool_lv, (struct wipe_params) { .do_zero = 1 }))) {
++		/* Clear pool metadata device. */
++		if (!(r = wipe_lv(pool_lv, (struct wipe_params) { .is_metadata = 1 }))) {
+ 			log_error("Aborting. Failed to wipe pool metadata %s.",
+ 				  display_lvname(pool_lv));
+ 		}
+@@ -627,6 +627,7 @@ struct logical_volume *alloc_pool_metadata(struct logical_volume *pool_lv,
+ 		.tags = DM_LIST_HEAD_INIT(lvc.tags),
+ 		.temporary = 1,
+ 		.zero = 1,
++		.is_metadata = 1,
+ 	};
+ 
+ 	if (!(lvc.segtype = get_segtype_from_string(pool_lv->vg->cmd, SEG_TYPE_NAME_STRIPED)))
+@@ -663,6 +664,7 @@ static struct logical_volume *_alloc_pool_metadata_spare(struct volume_group *vg
+ 		.tags = DM_LIST_HEAD_INIT(lp.tags),
+ 		.temporary = 1,
+ 		.zero = 1,
++		.is_metadata = 1,
+ 	};
+ 
+ 	if (!(lp.segtype = get_segtype_from_string(vg->cmd, SEG_TYPE_NAME_STRIPED)))
+diff --git a/lib/metadata/raid_manip.c b/lib/metadata/raid_manip.c
+index 3b3e1d3..1ff2a0c 100644
+--- a/lib/metadata/raid_manip.c
++++ b/lib/metadata/raid_manip.c
+@@ -3229,6 +3229,11 @@ int lv_raid_change_image_count(struct logical_volume *lv, int yes, uint32_t new_
+ 	const char *level = seg->area_count == 1 ? "raid1 with " : "";
+ 	const char *resil = new_count < seg->area_count ? "reducing" : "enhancing";
+ 
++	if (new_count == seg->area_count) {
++		log_warn("Type %s LV %s already has %u images.", lvseg_name(seg), display_lvname(lv), new_count);
++		return 1;
++	}
++
+ 	/* LV must be active to perform raid conversion operations */
+ 	if (!lv_is_active(lv)) {
+ 		log_error("%s must be active to perform this operation.",
 diff --git a/lib/metadata/snapshot_manip.c b/lib/metadata/snapshot_manip.c
 index 3faea0e..0f48e62 100644
 --- a/lib/metadata/snapshot_manip.c
@@ -423,14 +1166,11 @@ index 3faea0e..0f48e62 100644
  
  	if (err) {
 diff --git a/lib/metadata/writecache_manip.c b/lib/metadata/writecache_manip.c
-index 31d069e..7ad8c75 100644
+index 31d069e..fade82e 100644
 --- a/lib/metadata/writecache_manip.c
 +++ b/lib/metadata/writecache_manip.c
-@@ -19,13 +19,24 @@
- #include "lib/commands/toolcontext.h"
- #include "lib/display/display.h"
+@@ -21,11 +21,21 @@
  #include "lib/metadata/segtype.h"
-+#include "lib/metadata/lv_alloc.h"
  #include "lib/activate/activate.h"
  #include "lib/config/defaults.h"
 +#include "lib/datastruct/str_list.h"
@@ -451,7 +1191,7 @@ index 31d069e..7ad8c75 100644
  	/* Make sure there's exactly one segment in segs_using_this_lv! */
  	if (dm_list_empty(&lv->segs_using_this_lv) ||
  	    (dm_list_size(&lv->segs_using_this_lv) > 1))
-@@ -48,46 +59,6 @@ int lv_is_writecache_cachevol(const struct logical_volume *lv)
+@@ -48,46 +58,6 @@ int lv_is_writecache_cachevol(const struct logical_volume *lv)
  	return 0;
  }
  
@@ -498,7 +1238,7 @@ index 31d069e..7ad8c75 100644
  static int _get_writecache_kernel_error(struct cmd_context *cmd,
  					struct logical_volume *lv,
  					uint32_t *kernel_error)
-@@ -131,13 +102,64 @@ fail:
+@@ -131,13 +101,64 @@ fail:
  	return 0;
  }
  
@@ -565,7 +1305,7 @@ index 31d069e..7ad8c75 100644
  
  	if (noflush)
  		goto detach;
-@@ -157,6 +179,8 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
+@@ -157,6 +178,8 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
  
  	if (!sync_local_dev_names(cmd)) {
  		log_error("Failed to sync local devices before detaching writecache.");
@@ -574,7 +1314,7 @@ index 31d069e..7ad8c75 100644
  		return 0;
  	}
  
-@@ -176,7 +200,8 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
+@@ -176,7 +199,8 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
  
  	if (kernel_error) {
  		log_error("Failed to flush writecache (error %u) for %s.", kernel_error, display_lvname(lv));
@@ -584,7 +1324,7 @@ index 31d069e..7ad8c75 100644
  		return 0;
  	}
  
-@@ -188,11 +213,262 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
+@@ -188,11 +212,262 @@ int lv_detach_writecache_cachevol(struct logical_volume *lv, int noflush)
  	lv->status &= ~LV_TEMPORARY;
  
   detach:
@@ -850,7 +1590,7 @@ index 31d069e..7ad8c75 100644
  }
  
 diff --git a/lib/report/report.c b/lib/report/report.c
-index 170df69..74ec74c 100644
+index 170df69..979cbee 100644
 --- a/lib/report/report.c
 +++ b/lib/report/report.c
 @@ -1430,6 +1430,16 @@ static int _cache_settings_disp(struct dm_report *rh, struct dm_pool *mem,
@@ -883,6 +1623,15 @@ index 170df69..74ec74c 100644
  	} else if (lv_is_thin_pool(lv) && (lvdm->seg_status.type != SEG_STATUS_NONE)) {
  		if (lvdm->seg_status.type != SEG_STATUS_THIN_POOL)
  			return _field_set_value(field, GET_FIRST_RESERVED_NAME(health_undef),
+@@ -3945,7 +3961,7 @@ static int _vdo_ ## vdo_field_name ## _disp (struct dm_report *rh, struct dm_poo
+ 	if (!seg_is_vdo_pool(seg)) \
+ 		return _field_set_value(field, "", &GET_TYPE_RESERVED_VALUE(num_undef_64)); \
+ \
+-	size = seg->vdo_params.vdo_field_name ## _mb * (1024 * 1024 >> SECTOR_SHIFT); \
++	size = seg->vdo_params.vdo_field_name ## _mb * (UINT64_C(1024) * 1024 >> SECTOR_SHIFT); \
+ \
+ 	return _size64_disp(rh, mem, field, &size, private);\
+ }
 diff --git a/lib/writecache/writecache.c b/lib/writecache/writecache.c
 index 130922a..c7aea28 100644
 --- a/lib/writecache/writecache.c
@@ -978,8 +1727,427 @@ index 130922a..c7aea28 100644
  	if ((pmem = lv_on_pmem(seg->writecache)) < 0)
  		return_0;
  
+diff --git a/man/lvconvert.8_pregen b/man/lvconvert.8_pregen
+index 7440984..b3902a5 100644
+--- a/man/lvconvert.8_pregen
++++ b/man/lvconvert.8_pregen
+@@ -23,6 +23,10 @@ lvconvert - Change logical volume layout
+ .ad b
+ .br
+ .ad l
++    \fB--cachedevice\fP \fIPV\fP
++.ad b
++.br
++.ad l
+     \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP
+ .ad b
+ .br
+@@ -43,6 +47,10 @@ lvconvert - Change logical volume layout
+ .ad b
+ .br
+ .ad l
++    \fB--cachesize\fP \fISize\fP[m|UNIT]
++.ad b
++.br
++.ad l
+     \fB--cachevol\fP \fILV\fP
+ .ad b
+ .br
+@@ -738,6 +746,44 @@ Attach a cache to an LV, converts the LV to type cache.
+ .br
+ -
+ 
++Add a writecache to an LV, using a specified cache device.
++.br
++.P
++\fBlvconvert\fP \fB--type\fP \fBwritecache\fP \fB--cachedevice\fP \fIPV\fP \fILV\fP\fI_linear_striped_raid\fP
++.br
++.RS 4
++.ad l
++[    \fB--cachesize\fP \fISize\fP[m|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++-
++
++Add a cache to an LV, using a specified cache device.
++.br
++.P
++\fBlvconvert\fP \fB--type\fP \fBcache\fP \fB--cachedevice\fP \fIPV\fP \fILV\fP\fI_linear_striped_thinpool_raid\fP
++.br
++.RS 4
++.ad l
++[    \fB--cachesize\fP \fISize\fP[m|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++-
++
+ Convert LV to type thin-pool.
+ .br
+ .P
+@@ -1135,6 +1181,12 @@ See \fBlvmcache\fP(7) for more information about LVM caching.
+ .ad b
+ .HP
+ .ad l
++\fB--cachedevice\fP \fIPV\fP
++.br
++The name of a device to use for a cache.
++.ad b
++.HP
++.ad l
+ \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP
+ .br
+ Specifies the cache metadata format used by cache target.
+@@ -1182,6 +1234,12 @@ See \fBlvmcache\fP(7) for more information.
+ .ad b
+ .HP
+ .ad l
++\fB--cachesize\fP \fISize\fP[m|UNIT]
++.br
++The size of cache to use.
++.ad b
++.HP
++.ad l
+ \fB--cachevol\fP \fILV\fP
+ .br
+ The name of a cache volume.
+diff --git a/man/lvcreate.8_pregen b/man/lvcreate.8_pregen
+index be8e783..ee69034 100644
+--- a/man/lvcreate.8_pregen
++++ b/man/lvcreate.8_pregen
+@@ -31,6 +31,10 @@ lvcreate - Create a logical volume
+ .ad b
+ .br
+ .ad l
++    \fB--cachedevice\fP \fIPV\fP
++.ad b
++.br
++.ad l
+     \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP
+ .ad b
+ .br
+@@ -51,6 +55,14 @@ lvcreate - Create a logical volume
+ .ad b
+ .br
+ .ad l
++    \fB--cachesize\fP \fISize\fP[m|UNIT]
++.ad b
++.br
++.ad l
++    \fB--cachevol\fP \fILV\fP
++.ad b
++.br
++.ad l
+  \fB-c\fP|\fB--chunksize\fP \fISize\fP[k|UNIT]
+ .ad b
+ .br
+@@ -816,11 +828,9 @@ where the new thin pool is named by the --thinpool arg.
+ .RE
+ -
+ 
+-Create a cache LV, first creating a new origin LV, 
++Create a new LV, then attach the specified cachepool 
+ .br
+-then combining it with the existing cache pool named 
+-.br
+-by the --cachepool arg.
++which converts the new LV to type cache.
+ .br
+ .P
+ \fBlvcreate\fP \fB--type\fP \fBcache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT]
+@@ -881,6 +891,190 @@ by the --cachepool arg.
+ .RE
+ -
+ 
++Create a new LV, then attach the specified cachevol 
++.br
++which converts the new LV to type cache.
++.br
++.P
++\fBlvcreate\fP \fB--type\fP \fBcache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT]
++.RS 5
++ \fB--cachevol\fP \fILV\fP \fIVG\fP
++.RE
++.br
++.RS 4
++.ad l
++[ \fB-l\fP|\fB--extents\fP \fINumber\fP[PERCENT] ]
++.ad b
++.br
++.ad l
++[ \fB-c\fP|\fB--chunksize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[ \fB-i\fP|\fB--stripes\fP \fINumber\fP ]
++.ad b
++.br
++.ad l
++[ \fB-I\fP|\fB--stripesize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachemode\fP \fBwritethrough\fP|\fBwriteback\fP|\fBpassthrough\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachepolicy\fP \fIString\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++.RS 4
++[ \fIPV\fP ... ]
++.RE
++-
++
++Create a new LV, then attach a cachevol created from 
++.br
++the specified cache device, which converts the 
++.br
++new LV to type cache.
++.br
++.P
++\fBlvcreate\fP \fB--type\fP \fBcache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT]
++.RS 5
++ \fB--cachedevice\fP \fIPV\fP \fIVG\fP
++.RE
++.br
++.RS 4
++.ad l
++[ \fB-l\fP|\fB--extents\fP \fINumber\fP[PERCENT] ]
++.ad b
++.br
++.ad l
++[ \fB-c\fP|\fB--chunksize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[ \fB-i\fP|\fB--stripes\fP \fINumber\fP ]
++.ad b
++.br
++.ad l
++[ \fB-I\fP|\fB--stripesize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachemode\fP \fBwritethrough\fP|\fBwriteback\fP|\fBpassthrough\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachepolicy\fP \fIString\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP ]
++.ad b
++.br
++.ad l
++[    \fB--cachesize\fP \fISize\fP[m|UNIT] ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++.RS 4
++[ \fIPV\fP ... ]
++.RE
++-
++
++Create a new LV, then attach the specified cachevol 
++.br
++which converts the new LV to type writecache.
++.br
++.P
++\fBlvcreate\fP \fB--type\fP \fBwritecache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT]
++.RS 5
++ \fB--cachevol\fP \fILV\fP \fIVG\fP
++.RE
++.br
++.RS 4
++.ad l
++[ \fB-l\fP|\fB--extents\fP \fINumber\fP[PERCENT] ]
++.ad b
++.br
++.ad l
++[ \fB-i\fP|\fB--stripes\fP \fINumber\fP ]
++.ad b
++.br
++.ad l
++[ \fB-I\fP|\fB--stripesize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++.RS 4
++[ \fIPV\fP ... ]
++.RE
++-
++
++Create a new LV, then attach a cachevol created from 
++.br
++the specified cache device, which converts the 
++.br
++new LV to type writecache.
++.br
++.P
++\fBlvcreate\fP \fB--type\fP \fBwritecache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT]
++.RS 5
++ \fB--cachedevice\fP \fIPV\fP \fIVG\fP
++.RE
++.br
++.RS 4
++.ad l
++[ \fB-l\fP|\fB--extents\fP \fINumber\fP[PERCENT] ]
++.ad b
++.br
++.ad l
++[ \fB-i\fP|\fB--stripes\fP \fINumber\fP ]
++.ad b
++.br
++.ad l
++[ \fB-I\fP|\fB--stripesize\fP \fISize\fP[k|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachesize\fP \fISize\fP[m|UNIT] ]
++.ad b
++.br
++.ad l
++[    \fB--cachesettings\fP \fIString\fP ]
++.ad b
++.br
++[ COMMON_OPTIONS ]
++.RE
++.br
++.RS 4
++[ \fIPV\fP ... ]
++.RE
++-
++
+ Common options for command:
+ .
+ .RS 4
+@@ -1091,6 +1285,12 @@ See \fBlvmcache\fP(7) for more information about LVM caching.
+ .ad b
+ .HP
+ .ad l
++\fB--cachedevice\fP \fIPV\fP
++.br
++The name of a device to use for a cache.
++.ad b
++.HP
++.ad l
+ \fB--cachemetadataformat\fP \fBauto\fP|\fB1\fP|\fB2\fP
+ .br
+ Specifies the cache metadata format used by cache target.
+@@ -1138,6 +1338,18 @@ See \fBlvmcache\fP(7) for more information.
+ .ad b
+ .HP
+ .ad l
++\fB--cachesize\fP \fISize\fP[m|UNIT]
++.br
++The size of cache to use.
++.ad b
++.HP
++.ad l
++\fB--cachevol\fP \fILV\fP
++.br
++The name of a cache volume.
++.ad b
++.HP
++.ad l
+ \fB-c\fP|\fB--chunksize\fP \fISize\fP[k|UNIT]
+ .br
+ The size of chunks in a snapshot, cache pool or thin pool.
+@@ -2659,11 +2871,11 @@ config setting sparse_segtype_default.
+ .RE
+ -
+ 
+-Create a cache LV, first creating a new origin LV, 
++Create a new LV, then attach the specified cachepool 
+ .br
+-then combining it with the existing cache pool named 
++which converts the new LV to type cache 
+ .br
+-by the --cachepool arg (variant, infers --type cache).
++(variant, infers --type cache.)
+ .br
+ .P
+ \fBlvcreate\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT] \fB--cachepool\fP \fILV\fP\fI_cachepool\fP \fIVG\fP
+@@ -2717,11 +2929,11 @@ by the --cachepool arg (variant, infers --type cache).
+ .RE
+ -
+ 
+-Create a cache LV, first creating a new origin LV, 
++Create a new LV, then attach the specified cachepool 
+ .br
+-then combining it with the existing cache pool named 
++which converts the new LV to type cache. 
+ .br
+-in the first arg (variant, also use --cachepool).
++(variant, also use --cachepool).
+ .br
+ .P
+ \fBlvcreate\fP \fB--type\fP \fBcache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT] \fILV\fP\fI_cachepool\fP
+@@ -2779,19 +2991,15 @@ in the first arg (variant, also use --cachepool).
+ .RE
+ -
+ 
+-When LV is a cache pool, create a cache LV, 
+-.br
+-first creating a new origin LV, then combining it with 
+-.br
+-the existing cache pool named in the first arg 
++When the LV arg is a cachepool, then create a new LV and 
+ .br
+-(variant, infers --type cache, also use --cachepool). 
++attach the cachepool arg to it. 
+ .br
+-When LV is not a cache pool, convert the specified LV 
++(variant, use --type cache and --cachepool.) 
+ .br
+-to type cache after creating a new cache pool LV to use 
++When the LV arg is not a cachepool, then create a new cachepool 
+ .br
+-(use lvconvert).
++and attach it to the LV arg (alternative, use lvconvert.)
+ .br
+ .P
+ \fBlvcreate\fP \fB-H\fP|\fB--cache\fP \fB-L\fP|\fB--size\fP \fISize\fP[m|UNIT] \fILV\fP
 diff --git a/man/lvmcache.7_main b/man/lvmcache.7_main
-index 425904e..244ea1e 100644
+index 425904e..37d0e33 100644
 --- a/man/lvmcache.7_main
 +++ b/man/lvmcache.7_main
 @@ -34,8 +34,6 @@ LVM refers to this using the LV type \fBwritecache\fP.
@@ -991,8 +2159,21 @@ index 425904e..244ea1e 100644
  .B 1. Identify main LV that needs caching
  
  The main LV may already exist, and is located on larger, slower devices.
-@@ -133,6 +131,22 @@ attached.
+@@ -131,8 +129,35 @@ attached.
+   LV   VG Attr       Type   Devices    
+   fast vg -wi------- linear /dev/fast_ssd
    main vg -wi------- linear /dev/slow_hhd
++
++To stop caching the main LV and also remove unneeded cache pool,
++use the --uncache:
++
++.nf
++  $ lvconvert --uncache vg/main
++
++  $ lvs -a
++  LV   VG Attr       Type   Devices
++  main vg -wi------- linear /dev/slow_hhd
++
  .fi
  
 +.SS Create a new LV with caching.
@@ -1014,7 +2195,17 @@ index 425904e..244ea1e 100644
  
  .SH OPTIONS
  
-@@ -162,6 +176,18 @@ that cannot be used directly.  If a standard LV is passed with this
+@@ -156,12 +181,26 @@ same fast LV.  This option can be used with dm-writecache or dm-cache.
+ 
+ Pass this option a cachepool LV or a standard LV.  When using a cache
+ pool, lvm places cache data and cache metadata on different LVs.  The two
+-LVs together are called a cache pool.  This permits specific placement of
+-data and metadata.  A cache pool is represented as a special type of LV
++LVs together are called a cache pool.  This has a bit better performance
++for dm-cache and permits specific placement and segment type selection
++for data and metadata volumes.
++A cache pool is represented as a special type of LV
+ that cannot be used directly.  If a standard LV is passed with this
  option, lvm will first convert it to a cache pool by combining it with
  another LV to use for metadata.  This option can be used with dm-cache.
  
@@ -1033,6 +2224,61 @@ index 425904e..244ea1e 100644
  \&
  
  .SS dm-cache block size
+@@ -335,11 +374,16 @@ $ lvconvert --type cache --cachevol fast \\
+ 
+ The size of data blocks managed by dm-cache can be specified with the
+ --chunksize option when caching is started.  The default unit is KiB.  The
+-value must be a multiple of 32KiB between 32KiB and 1GiB.
++value must be a multiple of 32KiB between 32KiB and 1GiB. Cache chunks
++bigger then 512KiB shall be only used when necessary.
+ 
+ Using a chunk size that is too large can result in wasteful use of the
+ cache, in which small reads and writes cause large sections of an LV to be
+-stored in the cache.  However, choosing a chunk size that is too small
++stored in the cache. It can also require increasing migration threshold
++which defaults to 2048 sectors (1 MiB). Lvm2 ensures migration threshold is
++at least 8 chunks in size. This may in some cases result in very
++high bandwidth load of transfering data between the cache LV and its
++cache origin LV. However, choosing a chunk size that is too small
+ can result in more overhead trying to manage the numerous chunks that
+ become mapped into the cache.  Overhead can include both excessive CPU
+ time searching for chunks, and excessive memory tracking chunks.
+@@ -357,6 +401,35 @@ The default value is shown by:
+ .br
+ .B lvmconfig --type default allocation/cache_pool_chunk_size
+ 
++Checking migration threshold (in sectors) of running cached LV:
++.br
++.B lvs -o+kernel_cache_settings VG/LV
++
++
++.SS dm-cache migration threshold
++
++\&
++
++Migrating data between the origin and cache LV uses bandwidth.
++The user can set a throttle to prevent more than a certain amount of
++migration occurring at any one time.  Currently dm-cache is not taking any
++account of normal io traffic going to the devices.
++
++User can set migration threshold via cache policy settings as
++"migration_threshold=<#sectors>" to set the maximum number
++of sectors being migrated, the default being 2048 sectors (1MiB).
++
++Command to set migration threshold to 2MiB (4096 sectors):
++.br
++.B lvcreate --cachepolicy 'migration_threshold=4096' VG/LV
++
++
++Command to display the migration threshold:
++.br
++.B lvs -o+kernel_cache_settings,cache_settings VG/LV
++.br
++.B lvs -o+chunksize VG/LV
++
+ 
+ .SS dm-cache cache policy
+ 
 diff --git a/man/lvs.8_end b/man/lvs.8_end
 index 6efc9cb..5a4ecc8 100644
 --- a/man/lvs.8_end
@@ -1047,6 +2293,41 @@ index 6efc9cb..5a4ecc8 100644
 +(E)rror is set dm-writecache reports an error.
  .IP 10 3
  s(k)ip activation: this volume is flagged to be skipped during activation.
+diff --git a/man/lvs.8_pregen b/man/lvs.8_pregen
+index 8c3091d..8aea356 100644
+--- a/man/lvs.8_pregen
++++ b/man/lvs.8_pregen
+@@ -577,6 +577,10 @@ Related to Thin Logical Volumes: (F)ailed.
+ .br
+ (F)ailed is set when related thin pool enters Failed state and no further I/O
+ is permitted at all.
++.IP
++Related to writecache logical volumes: (E)rror.
++.br
++(E)rror is set dm-writecache reports an error.
+ .IP 10 3
+ s(k)ip activation: this volume is flagged to be skipped during activation.
+ .SH SEE ALSO
+diff --git a/man/vgck.8_pregen b/man/vgck.8_pregen
+index a66de5d..2a1ec23 100644
+--- a/man/vgck.8_pregen
++++ b/man/vgck.8_pregen
+@@ -199,6 +199,15 @@ back metadata it believes has changed but hasn't.
+ \fB--updatemetadata\fP
+ .br
+ Update VG metadata to correct problems.
++If VG metadata was updated while a PV was missing, and the PV
++reappears with an old version of metadata, then this option
++(or any other command that writes metadata) will update the
++metadata on the previously missing PV. If a PV was removed
++from a VG while it was missing, and the PV reappears, using
++this option will clear the outdated metadata from the previously
++missing PV. If metadata text is damaged on one PV, using this
++option will replace the damaged metadata text. For more severe
++damage, e.g. with headers, see \fBpvck\fP(8).
+ .ad b
+ .HP
+ .ad l
 diff --git a/scripts/blkdeactivate.sh.in b/scripts/blkdeactivate.sh.in
 index 57b3e58..7c517b8 100644
 --- a/scripts/blkdeactivate.sh.in
@@ -1064,12 +2345,65 @@ index 57b3e58..7c517b8 100644
          deactivate_holders "$DEV_DIR/mapper/$xname" || return 1
  
          echo -n "  [VDO]: deactivating VDO volume $xname... "
+diff --git a/test/dbus/lvmdbustest.py b/test/dbus/lvmdbustest.py
+index b2986bf..473bb94 100755
+--- a/test/dbus/lvmdbustest.py
++++ b/test/dbus/lvmdbustest.py
+@@ -1558,6 +1558,36 @@ class TestDbusService(unittest.TestCase):
+ 			cached_lv.Lv.Rename(dbus.String(new_name), dbus.Int32(g_tmo), EOD))
+ 		verify_cache_lv_count()
+ 
++	def test_writecache_lv(self):
++		vg = self._vg_create().Vg
++		data_lv = self._create_lv(size=mib(16), vg=vg)
++		cache_lv = self._create_lv(size=mib(16), vg=vg)
++
++		# both LVs need to be inactive
++		self.handle_return(data_lv.Lv.Deactivate(
++			dbus.UInt64(0), dbus.Int32(g_tmo), EOD))
++		data_lv.update()
++		self.handle_return(cache_lv.Lv.Deactivate(
++			dbus.UInt64(0), dbus.Int32(g_tmo), EOD))
++		cache_lv.update()
++
++		cached_lv_path = self.handle_return(
++			cache_lv.Lv.WriteCacheLv(
++				dbus.ObjectPath(data_lv.object_path),
++				dbus.Int32(g_tmo),
++				EOD))
++
++		intf = (LV_COMMON_INT, LV_INT, CACHE_LV_INT)
++		cached_lv = ClientProxy(self.bus, cached_lv_path, interfaces=intf)
++		self.assertEqual(cached_lv.LvCommon.SegType, ["writecache"])
++
++		uncached_lv_path = self.handle_return(
++				cached_lv.CachedLv.DetachCachePool(
++					dbus.Boolean(True),
++					dbus.Int32(g_tmo),
++					EOD))
++		self.assertTrue('/com/redhat/lvmdbus1/Lv' in uncached_lv_path)
++
+ 	def test_vg_change(self):
+ 		vg_proxy = self._vg_create()
+ 
+diff --git a/test/lib/aux.sh b/test/lib/aux.sh
+index e40da95..17e7935 100644
+--- a/test/lib/aux.sh
++++ b/test/lib/aux.sh
+@@ -1234,6 +1234,7 @@ activation/verify_udev_operations = $LVM_VERIFY_UDEV
+ activation/raid_region_size = 512
+ allocation/wipe_signatures_when_zeroing_new_lvs = 0
+ allocation/vdo_slab_size_mb = 128
++allocation/zero_metadata = 0
+ backup/archive = 0
+ backup/backup = 0
+ devices/cache_dir = "$TESTDIR/etc"
 diff --git a/test/shell/cachevol-cachedevice.sh b/test/shell/cachevol-cachedevice.sh
 new file mode 100644
-index 0000000..11a37d9
+index 0000000..3831ee9
 --- /dev/null
 +++ b/test/shell/cachevol-cachedevice.sh
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,222 @@
 +#!/usr/bin/env bash
 +
 +# Copyright (C) 2018 Red Hat, Inc. All rights reserved.
@@ -1276,6 +2610,16 @@ index 0000000..11a37d9
 +lvconvert -y --type writecache --cachedevice @fast --cachesize 8M $vg/$lv1
 +check lv_field $vg/$lv1 segtype writecache
 +check lv_field $vg/${lv1}_cache_cvol lv_size "8.00m"
++lvchange -ay $vg/$lv1
++lvchange -an $vg/$lv1
++lvremove $vg/$lv1
++
++# if the cache name is used generate a new name
++lvcreate -n $lv1 -l8 -an $vg @slow
++lvcreate -n ${lv1}_cache -l1 -an $vg @slow
++lvconvert -y --type writecache --cachedevice @fast --cachesize 8M $vg/$lv1
++check lv_field $vg/$lv1 segtype writecache
++check lv_field $vg/${lv1}_cache0_cvol lv_size "8.00m"
 +lvchange -ay $vg/$lv1
 +lvchange -an $vg/$lv1
 +lvremove $vg/$lv1
@@ -1892,9 +3236,18 @@ index 444e3db..eb6a364 100644
  vgremove -ff $vg1
  vgremove -ff $vg2
 diff --git a/test/shell/integrity-large.sh b/test/shell/integrity-large.sh
-index 5aba80e..1df9e6b 100644
+index 5aba80e..06b0e03 100644
 --- a/test/shell/integrity-large.sh
 +++ b/test/shell/integrity-large.sh
+@@ -23,7 +23,7 @@ mnt="mnt"
+ mkdir -p $mnt
+ 
+ # raid1 LV needs to be extended to 512MB to test imeta being exended
+-aux prepare_devs 4 600
++aux prepare_devs 4 632
+ 
+ printf "%0.sA" {1..16384} >> fileA
+ printf "%0.sB" {1..16384} >> fileB
 @@ -115,7 +115,10 @@ lvcreate --type raid1 -m1 -n $lv1 -l 8 $vg
  lvchange -an $vg/$lv1
  lvchange -ay $vg/$lv1
@@ -1906,6 +3259,59 @@ index 5aba80e..1df9e6b 100644
  _wait_recalc $vg/${lv1}_rimage_0
  _wait_recalc $vg/${lv1}_rimage_1
  lvs -a -o+devices $vg
+@@ -128,8 +131,8 @@ _verify_data_on_lv
+ _wait_recalc $vg/${lv1}_rimage_0
+ _wait_recalc $vg/${lv1}_rimage_1
+ lvs -a -o+devices $vg
+-check lv_field $vg/${lv1}_rimage_0_imeta size "8.00m"
+-check lv_field $vg/${lv1}_rimage_1_imeta size "8.00m"
++check lv_field $vg/${lv1}_rimage_0_imeta size "12.00m"
++check lv_field $vg/${lv1}_rimage_1_imeta size "12.00m"
+ 
+ # provide space to extend the images onto new devs
+ vgextend $vg "$dev3" "$dev4"
+@@ -150,33 +153,35 @@ lvconvert --raidintegrity y $vg/$lv1
+ _wait_recalc $vg/${lv1}_rimage_0
+ _wait_recalc $vg/${lv1}_rimage_1
+ lvs -a -o+devices $vg
+-check lv_field $vg/${lv1}_rimage_0_imeta size "12.00m"
+-check lv_field $vg/${lv1}_rimage_1_imeta size "12.00m"
++check lv_field $vg/${lv1}_rimage_0_imeta size "20.00m"
++check lv_field $vg/${lv1}_rimage_1_imeta size "20.00m"
+ 
+ lvchange -an $vg/$lv1
+ lvremove $vg/$lv1
+ 
+ # this succeeds because dev1,dev2 can hold rmeta+rimage
+ lvcreate --type raid1 -n $lv1 -L 592M -an $vg "$dev1" "$dev2"
++lvs -a -o+devices $vg
++lvchange -an $vg/$lv1
++lvremove $vg/$lv1
+ 
+ # this fails because dev1,dev2 can hold rmeta+rimage, but not imeta
+ # and we require imeta to be on same devs as rmeta/rimeta
+-not lvcreate --type raid1 --raidintegrity y -n $lv1 -L 592M -an $vg "$dev1" "$dev2"
++not lvcreate --type raid1 --raidintegrity y -n $lv1 -L 624M -an $vg "$dev1" "$dev2"
+ lvs -a -o+devices $vg
+-lvremove $vg/$lv1
+ 
+ # this can allocate from more devs so there's enough space for imeta to
+ # be allocated in the vg, but lvcreate fails because rmeta+rimage are
+ # allocated from dev1,dev2, we restrict imeta to being allocated on the
+ # same devs as rmeta/rimage, and dev1,dev2 can't fit imeta.
+-not lvcreate --type raid1 --raidintegrity y -n $lv1 -L 592M -an $vg
++not lvcreate --type raid1 --raidintegrity y -n $lv1 -L 624M -an $vg
+ lvs -a -o+devices $vg
+ 
+ # counterintuitively, increasing the size will allow lvcreate to succeed
+ # because rmeta+rimage are pushed to being allocated on dev1,dev2,dev3,dev4
+ # which means imeta is now free to be allocated from dev3,dev4 which have
+ # plenty of space
+-lvcreate --type raid1 --raidintegrity y -n $lv1 -L 600M -an $vg
++lvcreate --type raid1 --raidintegrity y -n $lv1 -L 640M -an $vg
+ lvs -a -o+devices $vg
+ 
+ vgremove -ff $vg
 diff --git a/test/shell/integrity-misc.sh b/test/shell/integrity-misc.sh
 index 0d05689..2dae25f 100644
 --- a/test/shell/integrity-misc.sh
@@ -2104,6 +3510,71 @@ index 77e9430..0143129 100644
  _test_fs_with_raid
  lvchange -an $vg/$lv1
  lvconvert --raidintegrity n $vg/$lv1
+diff --git a/test/shell/lvconvert-m-raid1-degraded.sh b/test/shell/lvconvert-m-raid1-degraded.sh
+index 05c3e89..c3f7085 100644
+--- a/test/shell/lvconvert-m-raid1-degraded.sh
++++ b/test/shell/lvconvert-m-raid1-degraded.sh
+@@ -33,8 +33,10 @@ aux disable_dev "$dev1"
+ vgreduce --force --removemissing $vg
+ check raid_leg_status $vg $lv "DA"
+ 
+-# Conversion to 2 legs must fail on degraded 2-legged raid1 LV
+-not lvconvert -y -m1 $vg/$lv
++# Conversion to 2 legs does nothing on degraded 2-legged raid1 LV
++lvconvert -y -m1 $vg/$lv 2>&1 | tee out
++grep "already has 2 images" out
++# Check it remains degraded after the successful "conversion"
+ check raid_leg_status $vg $lv "DA"
+ 
+ # Repair has to succeed
+diff --git a/test/shell/lvcreate-signature-wiping.sh b/test/shell/lvcreate-signature-wiping.sh
+index 73fea54..18d7a2f 100644
+--- a/test/shell/lvcreate-signature-wiping.sh
++++ b/test/shell/lvcreate-signature-wiping.sh
+@@ -42,6 +42,13 @@ init_lv_
+ test_blkid_ || skip
+ lvremove -f $vg/$lv1
+ 
++# Zeroing stops the command when there is a failure (write error in this case)
++aux error_dev "$dev1" "$(get first_extent_sector "$dev1"):2"
++not lvcreate -l1 -n $lv1 $vg 2>&1 | tee out
++grep "Failed to initialize" out
++aux enable_dev "$dev1"
++
++
+ aux lvmconf "allocation/wipe_signatures_when_zeroing_new_lvs = 0"
+ 
+ lvcreate -y -Zn -l1 -n $lv1 $vg 2>&1 | tee out
+diff --git a/test/shell/lvcreate-thin.sh b/test/shell/lvcreate-thin.sh
+index 9ca7f11..c073eaf 100644
+--- a/test/shell/lvcreate-thin.sh
++++ b/test/shell/lvcreate-thin.sh
+@@ -248,4 +248,25 @@ not lvcreate -s $vg/lv1 -L4M -V2G --name $vg/lv4
+ not lvcreate -T mirpool -L4M --alloc anywhere -m1 $vg
+ not lvcreate --thinpool mirpool -L4M --alloc anywhere -m1 $vg
+ 
++
++# Check pool metadata volume is zeroed, when zero_metadata is enabled.
++# 1st. ensure 8megs of both PVs will have some non-0 data
++lvcreate -L8m -n $lv1 $vg "$dev1"
++lvextend -L+8m $vg/$lv1 "$dev2"
++dd if=/dev/urandom of="$DM_DEV_DIR/$vg/$lv1" bs=1M count=16 oflag=direct conv=fdatasync
++lvremove -ff $vg/$lv1
++
++lvcreate -l1 --poolmetadatasize 4m --conf 'allocation/zero_metadata=1' -vvvv -T $vg/pool
++lvchange -an $vg
++# component activation to check device was zeroed
++lvchange -y -ay $vg/pool_tmeta
++dd if="$DM_DEV_DIR/$vg/pool_tmeta" of=file bs=1M count=3 skip=1 iflag=direct conv=fdatasync
++
++md5sum -b file | tee out
++# md5sum of 3M of zeros
++grep d1dd210d6b1312cb342b56d02bd5e651 out
++lvchange -an $vg
++lvremove -ff $vg
++
++
+ vgremove -ff $vg
 diff --git a/test/shell/writecache-blocksize.sh b/test/shell/writecache-blocksize.sh
 new file mode 100644
 index 0000000..1300176
@@ -3105,7 +4576,7 @@ index d1f604b..3a7e5d4 100644
  arg(uuid_ARG, 'u', "uuid", 0, 0, 0,
      "#pvchange\n"
 diff --git a/tools/command-lines.in b/tools/command-lines.in
-index ed3d041..0051b77 100644
+index ed3d041..1b0ca22 100644
 --- a/tools/command-lines.in
 +++ b/tools/command-lines.in
 @@ -247,7 +247,7 @@ RULE: --profile not --detachprofile
@@ -3117,17 +4588,27 @@ index ed3d041..0051b77 100644
  RULE: --errorwhenfull --discards --zero and LV_thinpool
  RULE: --permission not lv_is_external_origin lv_is_raid_metadata lv_is_raid_image LV_thinpool
  RULE: --alloc --contiguous --metadataprofile --permission --persistent --profile --readahead not lv_is_thick_origin
-@@ -497,6 +497,20 @@ FLAGS: SECONDARY_SYNTAX
+@@ -359,7 +359,8 @@ OP: PV ...
+ ID: lvconvert_raid_types
+ DESC: Convert LV to raid or change raid layout
+ DESC: (a specific raid level must be used, e.g. raid1).
+-RULE: all not lv_is_locked lv_is_pvmove lv_is_raid_with_integrity
++RULE: all not lv_is_locked lv_is_pvmove
++RULE: lv_is_raid_with_integrity not --stripes_long --stripesize --regionsize --interval
+ 
+ lvconvert --mirrors SNumber LV
+ OO: --regionsize RegionSize, --interval Number, --mirrorlog MirrorLog, OO_LVCONVERT
+@@ -497,6 +498,20 @@ FLAGS: SECONDARY_SYNTAX
  
  ---
  
-+lvconvert --type writecache --cachedevice PV LV
++lvconvert --type writecache --cachedevice PV LV_linear_striped_raid
 +OO: OO_LVCONVERT, --cachesize SizeMB, --cachesettings String
 +ID: lvconvert_to_writecache_with_device
 +DESC: Add a writecache to an LV, using a specified cache device.
 +RULE: all and lv_is_visible
 +
-+lvconvert --type cache --cachedevice PV LV
++lvconvert --type cache --cachedevice PV LV_linear_striped_raid_thinpool
 +OO: OO_LVCONVERT, --cachesize SizeMB, --cachesettings String
 +ID: lvconvert_to_cache_with_device
 +DESC: Add a cache to an LV, using a specified cache device.
@@ -3138,7 +4619,7 @@ index ed3d041..0051b77 100644
  lvconvert --type thin-pool LV_linear_striped_raid_cache
  OO: --stripes_long Number, --stripesize SizeKB,
  --discards Discards, OO_LVCONVERT_POOL, OO_LVCONVERT
-@@ -1205,87 +1219,107 @@ lvcreate --type cache --size SizeMB --cachepool LV_cachepool VG
+@@ -1205,87 +1220,107 @@ lvcreate --type cache --size SizeMB --cachepool LV_cachepool VG
  OO: --cache, OO_LVCREATE_POOL, OO_LVCREATE_CACHE, OO_LVCREATE,
  --stripes Number, --stripesize SizeKB
  OP: PV ...
@@ -3417,18 +4898,19 @@ index 2d5bb32..c0adadf 100644
  
  	if (seg_is_cache(seg) && lv_is_cache_vol(seg->pool_lv))
 diff --git a/tools/lvconvert.c b/tools/lvconvert.c
-index 8652252..0155fdb 100644
+index 8652252..524ed5a 100644
 --- a/tools/lvconvert.c
 +++ b/tools/lvconvert.c
-@@ -1319,6 +1319,7 @@ static int _raid4_conversion_supported(struct logical_volume *lv, struct lvconve
+@@ -1319,6 +1319,8 @@ static int _raid4_conversion_supported(struct logical_volume *lv, struct lvconve
  static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *lp)
  {
  	int image_count = 0;
 +	int images_reduced = 0;
++	int type_enforced = 0;
  	struct cmd_context *cmd = lv->vg->cmd;
  	struct lv_segment *seg = first_seg(lv);
  
-@@ -1357,6 +1358,8 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
+@@ -1357,6 +1359,8 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
  		else
  			image_count = lp->mirrors + 1;
  
@@ -3437,7 +4919,29 @@ index 8652252..0155fdb 100644
  		if (image_count < 1) {
  			log_error("Unable to %s images by specified amount.",
  				  lp->keep_mimages ? "split" : "reduce");
-@@ -1400,7 +1403,7 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
+@@ -1369,6 +1373,12 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
+ 				  display_lvname(lv));
+ 			return 0;
+ 		}
++
++		if (!*lp->type_str) {
++			lp->type_str = SEG_TYPE_NAME_RAID1;
++			lp->segtype = get_segtype_from_string(lv->vg->cmd, SEG_TYPE_NAME_RAID1);
++			type_enforced = 1;
++		}
+ 	}
+ 
+ 	if ((lp->corelog || lp->mirrorlog) && strcmp(lp->type_str, SEG_TYPE_NAME_MIRROR)) {
+@@ -1383,7 +1393,7 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
+ 		return lv_raid_split(lv, lp->yes, lp->lv_split_name, image_count, lp->pvh);
+ 
+ 	if (lp->mirrors_supplied) {
+-		if ((seg_is_striped(seg) && seg->area_count == 1) || seg_is_raid1(seg)) { /* ??? */
++		if (seg_is_linear(seg) || seg_is_raid1(seg)) { /* ??? */
+ 		if (!*lp->type_str || !strcmp(lp->type_str, SEG_TYPE_NAME_RAID1) || !strcmp(lp->type_str, SEG_TYPE_NAME_LINEAR) ||
+ 		    (!strcmp(lp->type_str, SEG_TYPE_NAME_STRIPED) && image_count == 1)) {
+ 			if (image_count > DEFAULT_RAID1_MAX_IMAGES) {
+@@ -1400,7 +1410,7 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
  							lp->region_size : seg->region_size , lp->pvh))
  				return_0;
  
@@ -3446,7 +4950,38 @@ index 8652252..0155fdb 100644
  				struct integrity_settings *isettings = NULL;
  				if (!lv_get_raid_integrity_settings(lv, &isettings))
  					return_0;
-@@ -4245,51 +4248,191 @@ int lvconvert_to_pool_cmd(struct cmd_context *cmd, int argc, char **argv)
+@@ -1446,7 +1456,7 @@ static int _lvconvert_raid(struct logical_volume *lv, struct lvconvert_params *l
+ 		/* FIXME This needs changing globally. */
+ 		if (!arg_is_set(cmd, stripes_long_ARG))
+ 			lp->stripes = 0;
+-		if (!arg_is_set(cmd, type_ARG))
++		if (!type_enforced && !arg_is_set(cmd, type_ARG))
+ 		       lp->segtype = NULL;
+ 		if (!arg_is_set(cmd, regionsize_ARG))
+ 		       lp->region_size = 0;
+@@ -1474,7 +1484,7 @@ try_new_takeover_or_reshape:
+ 	/* FIXME This needs changing globally. */
+ 	if (!arg_is_set(cmd, stripes_long_ARG))
+ 		lp->stripes = 0;
+-	if (!arg_is_set(cmd, type_ARG))
++	if (!type_enforced && !arg_is_set(cmd, type_ARG))
+ 	       lp->segtype = NULL;
+ 
+ 	if (!lv_raid_convert(lv, lp->segtype,
+@@ -3276,7 +3286,11 @@ static int _lvconvert_to_pool(struct cmd_context *cmd,
+ 			}
+ 			metadata_lv->status &= ~LV_ACTIVATION_SKIP;
+ 
+-			if (!wipe_lv(metadata_lv, (struct wipe_params) { .do_zero = 1 })) {
++			if (!wipe_lv(metadata_lv, (struct wipe_params) {
++						  .do_wipe_signatures = 1,
++						  .is_metadata = 1,
++						  .yes = arg_count(cmd, yes_ARG),
++						  .force = arg_count(cmd, force_ARG) } )) {
+ 				log_error("Aborting. Failed to wipe metadata lv.");
+ 				goto bad;
+ 			}
+@@ -4245,51 +4259,205 @@ int lvconvert_to_pool_cmd(struct cmd_context *cmd, int argc, char **argv)
  			       NULL, NULL, &_lvconvert_to_pool_single);
  }
  
@@ -3464,6 +4999,7 @@ index 8652252..0155fdb 100644
 -	struct logical_volume *cachevol_lv;
 -	const char *cachevol_name;
 +	char cvname[NAME_LEN];
++	char format[NAME_LEN];
 +	struct dm_list *use_pvh;
 +	struct pv_list *pvl;
 +	char *dev_name;
@@ -3590,6 +5126,19 @@ index 8652252..0155fdb 100644
 -	    yes_no_prompt("Erase all existing data on %s? [y/n]: ", display_lvname(cachevol_lv)) == 'n') {
 -		log_error("Conversion aborted.");
 -		goto out;
++	if (find_lv(vg, cvname)) {
++		memset(format, 0, sizeof(cvname));
++		memset(cvname, 0, sizeof(cvname));
++		if (dm_snprintf(format, sizeof(format), "%s_cache%%d", lv->name) < 0) {
++			log_error("Failed to generate cachevol LV format.");
++			return 0;
++		}
++		if (!generate_lv_name(vg, format, cvname, sizeof(cvname))) {
++			log_error("Failed to generate cachevol LV name.");
++			return 0;
++		}
++	}
++
 +	lp.lv_name = cvname;
 +	lp.pvh = use_pvh;
 +	lp.extents = cache_size_sectors / vg->extent_size;
@@ -3668,7 +5217,7 @@ index 8652252..0155fdb 100644
  
  	/* When the lv arg is a thinpool, redirect command to data sub lv. */
  
-@@ -4299,17 +4442,17 @@ static int _lvconvert_cachevol_attach_single(struct cmd_context *cmd,
+@@ -4299,17 +4467,17 @@ static int _lvconvert_cachevol_attach_single(struct cmd_context *cmd,
  	}
  
  	if (_raid_split_image_conversion(lv))
@@ -3690,7 +5239,7 @@ index 8652252..0155fdb 100644
  	return ECMD_FAILED;
  }
  
-@@ -5308,19 +5451,8 @@ static int _lvconvert_detach_writecache(struct cmd_context *cmd,
+@@ -5308,19 +5476,8 @@ static int _lvconvert_detach_writecache(struct cmd_context *cmd,
  					struct logical_volume *lv,
  					struct logical_volume *lv_fast)
  {
@@ -3710,7 +5259,7 @@ index 8652252..0155fdb 100644
  	if (!archive(lv->vg))
  		return_0;
  
-@@ -5344,36 +5476,23 @@ static int _lvconvert_detach_writecache(struct cmd_context *cmd,
+@@ -5344,36 +5501,23 @@ static int _lvconvert_detach_writecache(struct cmd_context *cmd,
  		noflush = 1;
  	}
  
@@ -3741,11 +5290,11 @@ index 8652252..0155fdb 100644
 -			log_error("Failed to generate unique name for unused logical volume.");
 -			return 0;
 -		}
--
+ 
 -		if (!lv_rename_update(cmd, lv_fast, cvol_name, 0))
 -			return_0;
 -	}
- 
+-
 -	if (!vg_write(lv->vg) || !vg_commit(lv->vg))
 +	if (!lv_detach_writecache_cachevol(lv, noflush))
  		return_0;
@@ -3757,7 +5306,27 @@ index 8652252..0155fdb 100644
  				display_lvname(lv));
  	return 1;
  }
-@@ -5410,157 +5529,6 @@ static int _writecache_zero(struct cmd_context *cmd, struct logical_volume *lv)
+@@ -5383,7 +5527,8 @@ static int _writecache_zero(struct cmd_context *cmd, struct logical_volume *lv)
+ 	struct wipe_params wp = {
+ 		.do_wipe_signatures = 1, /* optional, to print warning if clobbering something */
+ 		.do_zero = 1,            /* required for dm-writecache to work */
+-		.zero_sectors = 1
++		.yes = arg_count(cmd, yes_ARG),
++		.force = arg_count(cmd, force_ARG)
+ 	};
+ 	int ret;
+ 
+@@ -5400,7 +5545,8 @@ static int _writecache_zero(struct cmd_context *cmd, struct logical_volume *lv)
+ 		return 0;
+ 	}
+ 
+-	ret = wipe_lv(lv, wp);
++	if (!(ret = wipe_lv(lv, wp)))
++		stack;
+ 
+ 	if (!deactivate_lv(cmd, lv)) {
+ 		log_error("Failed to deactivate LV %s for zeroing.", display_lvname(lv));
+@@ -5410,157 +5556,6 @@ static int _writecache_zero(struct cmd_context *cmd, struct logical_volume *lv)
  	return ret;
  }
  
@@ -3915,7 +5484,7 @@ index 8652252..0155fdb 100644
  static struct logical_volume *_lv_writecache_create(struct cmd_context *cmd,
  					    struct logical_volume *lv,
  					    struct logical_volume *lv_fast,
-@@ -5605,9 +5573,171 @@ static struct logical_volume *_lv_writecache_create(struct cmd_context *cmd,
+@@ -5605,9 +5600,177 @@ static struct logical_volume *_lv_writecache_create(struct cmd_context *cmd,
  	return lv_wcorig;
  }
  
@@ -3953,7 +5522,8 @@ index 8652252..0155fdb 100644
 +	dm_list_iterate_items(pvl, &pvs) {
 +		unsigned int pbs = 0;
 +		unsigned int lbs = 0;
-+
+ 
+-static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
 +		if (!dev_get_direct_block_sizes(pvl->pv->dev, &pbs, &lbs)) {
 +			lbs_unknown++;
 +			pbs_unknown++;
@@ -3996,6 +5566,11 @@ index 8652252..0155fdb 100644
 +		stack;
 +
 +	if (!(fs_dev = dev_cache_get(cmd, pathname, NULL))) {
++		if (test_mode()) {
++			log_print("Test mode skips checking fs block size.");
++			fs_block_size = 0;
++			goto skip_fs;
++		}
 +		log_error("Device for LV not found to check block size %s", pathname);
 +		goto_bad;
 +	}
@@ -4014,6 +5589,7 @@ index 8652252..0155fdb 100644
 +	 * With 512 LBS and 4K PBS, mkfs.xfs will use xfs sector size 4K.
 +	 */
 +	rv = get_fs_block_size(fs_dev, &fs_block_size);
++skip_fs:
 +	if (!rv || !fs_block_size) {
 +		if (lbs_4k && pbs_4k && !pbs_512) {
 +			block_size = 4096;
@@ -4083,13 +5659,12 @@ index 8652252..0155fdb 100644
 +bad:
 +	return 0;
 +}
- 
--static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
++
 +int lvconvert_writecache_attach_single(struct cmd_context *cmd,
  					struct logical_volume *lv,
  					struct processing_handle *handle)
  {
-@@ -5616,68 +5746,91 @@ static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
+@@ -5616,68 +5779,91 @@ static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
  	struct logical_volume *lv_fast;
  	struct writecache_settings settings;
  	const char *fast_name;
@@ -4196,15 +5771,15 @@ index 8652252..0155fdb 100644
 +			log_error("Failed to activate LV to check block size %s", display_lvname(lv));
 +			goto bad;
 +		}
- 	}
- 
--	/* Ensure the two LVs are not active elsewhere. */
++	}
++
 +	if (!_set_writecache_block_size(cmd, lv, &block_size_sectors)) {
 +		if (!is_active && !deactivate_lv(cmd, lv))
 +			stack;
 +		goto_bad;
-+	}
-+
+ 	}
+ 
+-	/* Ensure the two LVs are not active elsewhere. */
 +	if (!is_active) {
 +		if (!deactivate_lv(cmd, lv)) {
 +			log_error("Failed to deactivate LV after checking block size %s", display_lvname(lv));
@@ -4220,7 +5795,7 @@ index 8652252..0155fdb 100644
  		goto_bad;
  
  	if (!archive(vg))
-@@ -5744,7 +5897,7 @@ static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
+@@ -5744,7 +5930,7 @@ static int _lvconvert_writecache_attach_single(struct cmd_context *cmd,
  			log_error("Failed to unlock fast LV %s/%s", vg->name, lockd_fast_name);
  	}
  
@@ -4229,7 +5804,7 @@ index 8652252..0155fdb 100644
  				display_lvname(lv));
  	return ECMD_PROCESSED;
  bad:
-@@ -5768,7 +5921,7 @@ int lvconvert_to_writecache_cmd(struct cmd_context *cmd, int argc, char **argv)
+@@ -5768,7 +5954,7 @@ int lvconvert_to_writecache_cmd(struct cmd_context *cmd, int argc, char **argv)
  	cmd->cname->flags &= ~GET_VGNAME_FROM_OPTIONS;
  
  	ret = process_each_lv(cmd, cmd->position_argc, cmd->position_argv, NULL, NULL, READ_FOR_UPDATE, handle, NULL,
@@ -4238,7 +5813,7 @@ index 8652252..0155fdb 100644
  
  	destroy_processing_handle(cmd, handle);
  
-@@ -5791,7 +5944,7 @@ int lvconvert_to_cache_with_cachevol_cmd(struct cmd_context *cmd, int argc, char
+@@ -5791,7 +5977,7 @@ int lvconvert_to_cache_with_cachevol_cmd(struct cmd_context *cmd, int argc, char
  	cmd->cname->flags &= ~GET_VGNAME_FROM_OPTIONS;
  
  	ret = process_each_lv(cmd, cmd->position_argc, cmd->position_argv, NULL, NULL, READ_FOR_UPDATE, handle, NULL,

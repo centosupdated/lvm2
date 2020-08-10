@@ -58,7 +58,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.09
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
@@ -76,7 +76,7 @@ Patch10: lvm2-2_03_10-WHATS_NEW-integrity-with-raid.patch
 Patch11: lvm2-2_03_10-build-make-generate.patch
 Patch12: 0001-Merge-master-up-to-commit-53803821de16.patch
 Patch13: 0002-Merge-master-up-to-commit-be61bd6ff5c6.patch
-Patch14: 0003-Merge-master-up-to-commit-6eb9eba59bf5.patch
+Patch14: 0003-Merge-master-up-to-commit-c1d136fea3d1.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -208,7 +208,7 @@ make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
 make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
 make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
 %if %{enable_testsuite}
-make -C test install DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=$RPM_BUILD_ROOT -C test
 %endif
 
 %post
@@ -751,6 +751,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Sun Aug 09 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-4
+- Merge fixes from upstream.
+
 * Mon Jun 29 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-3
 - Merge fixes from upstream.
 
