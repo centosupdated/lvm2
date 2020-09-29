@@ -1,8 +1,9 @@
-%global device_mapper_version 1.02.164
+%global device_mapper_version 1.02.170
 
 %global enable_cache 1
 %global enable_cluster 1
 %global enable_cmirror 1
+%global enable_standalone 0
 %global enable_lvmetad 1
 %global enable_lvmlockd 1
 %global enable_lvmpolld 1
@@ -20,14 +21,14 @@
 %global libselinux_version 1.30.19-4
 %global persistent_data_version 0.7.0-0.1.rc6
 %global sanlock_version 3.3.0-1
-%global boom_version 0.9
+%global boom_version 1.1
 
 %global enable_lockd_sanlock %{enable_lvmlockd}
 %global enable_lockd_dlm %{enable_lvmlockd}
 
 %global boom_pkgname lvm2-python-boom
-%global boom_version 0.9
-%global boom_release 25
+%global boom_version 1.2
+%global boom_release 2
 %global boom_summary A set of libraries and tools for managing boot loader entries
 %global boom_dir boom-%{boom_version}
 
@@ -66,13 +67,13 @@
 Summary: Userland logical volume management tools 
 Name: lvm2
 Epoch: 7
-Version: 2.02.186
-Release: 7%{?dist}%{?scratch}.2
+Version: 2.02.187
+Release: 6%{?dist}%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 URL: http://sources.redhat.com/lvm2
 Source0: ftp://sources.redhat.com/pub/lvm2/releases/LVM2.%{version}.tgz
-Source1: https://github.com/bmr-cymru/boom/archive/%{boom_version}/boom-%{boom_version}.tar.gz
+Source1: https://github.com/snapshotmanager/boom/archive/%{version}/boom-%{boom_version}.tar.gz
 Patch0: lvm2-rhel7.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-fix-libdm-versioning-for-dm_tree_node_size_changed-symbol.patch
@@ -81,47 +82,17 @@ Patch4: lvm2-default-allow-changes-with-duplicate-pvs.patch
 #Patch5: lvm2-rhel7-fix-StartLimitInterval.patch
 Patch6: lvm2-rhel7-add-lvm1-and-pool-back.patch
 Patch7: lvm2-make-generate.patch
-Patch8: lvm2-2_02_187-cov-Fix-memory-leak.patch
-# BZ 1669751:
-Patch9: lvm2-2_02_187-vgcreate-vgextend-restrict-PVs-with-mixed-block-size.patch
-Patch10: lvm2-2_02_187-WHATS_NEW-vgcreate-vgextend-logical-block-size.patch
-# BZ 1622813:
-Patch11: lvm2-2_02_187-pvmove-check-if-participating-LV-is-already-exlcusiv.patch
-# BZ 1697823:
-Patch12: lvm2-2_02_187-lvconvert-improve-validation-thin-and-cache-pool-con.patch
-Patch13: lvm2-2_02_187-thin-activate-layer-pool-aas-read-only-LV.patch
-# BZ 1669751:
-Patch14: lvm2-rhel7-Change-allow_mixed_block_sizes-default-and-vsn.patch
-# BZ 1763795:
-Patch15: lvm2-2_02_187-lvmetad-fix-timeout-on-shutdown.patch
-# BZ 1647567:
-Patch16: lvm2-2_02_187-dmsetup-do-not-treat-no-groups-as-an-error-in-dmstat.patch
-# BZ 1622813:
-Patch17: lvm2-2_02_187-pvmove-detect-exclusively-active-LVs.patch
-# BZ 1753713:
-Patch18: lvm2-2_02_187-snapshot-correctly-check-device-id-of-merged-thin.patch
-Patch19: lvm2-2_02_187-snapshot-fix-checking-of-merged-thin-volume.patch
-Patch20: lvm2-2_02_187-snapshot-use-single-merging-sequence.patch
-# BZ 1642162:
-Patch21: lvm2-2_02_187-mirror-fix-leg-splitting.patch
-Patch22: lvm2-2_02_187-mirror-directly-activate-updated-mirror.patch
-# BZ 1722666:
-Patch23: lvm2-2_02_187-lvextend-fix-resizing-volumes-of-different-segtype.patch
-# BZ 1784695:
-Patch24: lvm2-2_02_187-raid-disallow-reshape-of-stacked-LVs.patch
-# BZ 1787071:
-Patch25: lvm2-2_02_187-bcache-Fix-overwriting-headers-on-incorrect-device.patch
-# BZ 1784695:
-Patch26: lvm2-2_02_187-raid-more-limitted-prohibition-of-stacked-raid-usage.patch
-Patch27: lvm2-2_02_187-raid-better-place-for-blocking-reshapes.patch
-# BZ 1812441:
-Patch28: lvm2-2_02_187-pvs-fix-locking_type-4.patch
-# BZ 1814004:
-Patch29: lvm2-2_02_187-pvscan-fix-activation-of-incomplete-VGs.patch
-Patch30: lvm2-2_02_187-Fix-rounding-writes-up-to-sector-size.patch
-Patch31: lvm2-2_02_187-bcache-Fix-memory-leak-in-error-path.patch
-# BZ 1822539:
-Patch32: lvm2-2_02_188-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
+# BZ 1806798:
+Patch8: lvm2-2_02_188-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
+# BZ 1821970:
+Patch9: lvm2-2_02_188-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.patch
+# BZ 1830904:
+Patch10: lvm2-make-generate-2.patch
+# BZ 1842600:
+Patch11: lvm2-2_02_188-scanning-optimize-by-checking-text-offset-and-checks.patch
+# BZ 1777364:
+Patch50: boom-etc-Remove-executable-permission-from-etc-default-bo.patch
+Patch51: boom-man-Fix-line-starting-with.patch
 
 BuildRequires: libselinux-devel >= %{libselinux_version}, libsepol-devel
 BuildRequires: libblkid-devel >= %{util_linux_version}
@@ -171,6 +142,8 @@ or more physical volumes and creating one or more logical volumes
 %prep
 %if %{enable_boom}
 %setup -q -b 1 -n %{boom_dir}
+%patch50 -p1
+%patch51 -p1
 %endif
 
 %setup -q -n LVM2.%{version}
@@ -182,31 +155,10 @@ or more physical volumes and creating one or more logical volumes
 #%%patch5 -p1 -b .startlimitinterval
 %patch6 -p1 -b .add_lvm1_and_pool
 %patch7 -p1 -b .generate
-%patch8 -p1 -b .cov_Fix_memory_leak
-%patch9 -p1 -b .vgcreate_vgextend_restrict_PVs_with_mixed_block_size
-%patch10 -p1 -b .WHATS_NEW_vgcreate_vgextend_logical_block_size
-%patch11 -p1 -b .pvmove_check_if_participating_LV_is_already_exlcusiv
-%patch12 -p1 -b .lvconvert_improve_validation_thin_and_cache_pool_con
-%patch13 -p1 -b .thin_activate_layer_pool_aas_read_only_LV
-%patch14 -p1 -b .change_allow_mixed_block_sizes_default_and_vsn
-%patch15 -p1 -b .lvmetad_fix_timeout_on_shutdown
-%patch16 -p1 -b .dmsetup_do_not_treat_no_groups_as_an_error_in_dmstat
-%patch17 -p1 -b .pvmove_detect_exclusively_active_LVs
-%patch18 -p1 -b .snapshot_correctly_check_device_id_of_merged_thin
-%patch19 -p1 -b .snapshot_fix_checking_of_merged_thin_volume
-%patch20 -p1 -b .snapshot_use_single_merging_sequence
-%patch21 -p1 -b .mirror_fix_leg_splitting
-%patch22 -p1 -b .mirror_directly_activate_updated_mirror
-%patch23 -p1 -b .fix_resizing_volumes_of_different_segtype
-%patch24 -p1 -b .raid_disallow_reshape_of_stacked_LVs
-%patch25 -p1 -b .bcache_Fix_overwriting_headers_on_incorrect_device
-%patch26 -p1 -b .raid_more_limitted_prohibition_of_stacked_raid_usage
-%patch27 -p1 -b .raid_better_place_for_blocking_reshapes
-%patch28 -p1 -b .pvs_fix_locking_type_4
-%patch29 -p1 -b .pvscan_fix_activation_of_incomplete_VGs
-%patch30 -p1 -b .Fix_rounding_writes_up_to_sector_size
-%patch31 -p1 -b .bcache_Fix_memory_leak_in_error_path
-%patch32 -p1 -b .lvconvert_no_validation_for_thin_pools_not_used_by_lvm
+%patch8 -p1 -b .lvconvert_no_validation_for_thin_pools_not_used_by_lvm
+%patch9 -p1 -b .add_support_for_VDO_in_blkdeactivate_script
+%patch10 -p1 -b .generate2
+%patch11 -p1 -b .scanning_optimize_by_checking_text_offset_and_checks
 
 %build
 %global _default_pid_dir /run
@@ -270,6 +222,17 @@ make install_systemd_units DESTDIR=$RPM_BUILD_ROOT V=1
 make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT V=1
 make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT V=1
 
+%if ! %{enable_standalone}
+%if %{enable_cluster}
+rm ${RPM_BUILD_ROOT}/%{_prefix}/lib/systemd/lvm2-cluster-activation
+rm ${RPM_BUILD_ROOT}/%{_unitdir}/lvm2-cluster-activation.service
+rm ${RPM_BUILD_ROOT}/%{_unitdir}/lvm2-clvmd.service
+%if %{enable_cmirror}
+rm ${RPM_BUILD_ROOT}/%{_unitdir}/lvm2-cmirrord.service
+%endif
+%endif
+%endif
+
 %if %{enable_boom}
 (
 cd ../%{boom_dir}
@@ -283,11 +246,16 @@ install -m 644 etc/default/boom ${RPM_BUILD_ROOT}/etc/default
 
 # Make configuration directories
 install -d -m 700 ${RPM_BUILD_ROOT}/boot/boom/profiles
+install -d -m 700 ${RPM_BUILD_ROOT}/boot/boom/hosts
 install -d -m 700 ${RPM_BUILD_ROOT}/boot/loader/entries
+install -d -m 700 ${RPM_BUILD_ROOT}/boot/boom/cache
+install -m 644 examples/boom.conf ${RPM_BUILD_ROOT}/boot/boom
 install -m 644 examples/profiles/*.profile ${RPM_BUILD_ROOT}/boot/boom/profiles
 
-install -d -m 755 ${RPM_BUILD_ROOT}/%{_mandir}/man8
+mkdir -p ${RPM_BUILD_ROOT}/%{_mandir}/man8
+mkdir -p ${RPM_BUILD_ROOT}/%{_mandir}/man5
 install -m 644 man/man8/boom.8 ${RPM_BUILD_ROOT}/%{_mandir}/man8
+install -m 644 man/man5/boom.5 ${RPM_BUILD_ROOT}/%{_mandir}/man5
 )
 %endif
 
@@ -666,6 +634,7 @@ fi
 %{_sbindir}/clvmd
 %attr(444, -, -) %{_mandir}/man8/clvmd.8.gz
 
+%if %{enable_standalone}
 ##############################################################################
 # Cluster-standalone subpackage
 ##############################################################################
@@ -696,14 +665,12 @@ involvement (e.g. pacemaker).
 %defattr(444,root,root,-)
 %{_unitdir}/lvm2-clvmd.service
 %{_unitdir}/lvm2-cluster-activation.service
-
 %endif
 
 ###############################################################################
 # Cluster mirror subpackage
 # The 'clvm' OCF script to manage cmirrord instance is part of resource-agents.
 ###############################################################################
-%if %{enable_cluster}
 %if %{enable_cmirror}
 
 %package -n cmirror
@@ -721,6 +688,7 @@ Daemon providing device-mapper-based mirrors in a shared-storage cluster.
 %{_sbindir}/cmirrord
 %attr(444, -, -) %{_mandir}/man8/cmirrord.8.gz
 
+%if %{enable_standalone}
 ##############################################################################
 # Cmirror-standalone subpackage
 ##############################################################################
@@ -748,9 +716,9 @@ involvement (e.g. pacemaker).
 %files -n cmirror-standalone
 %defattr(444,root,root,-)
 %{_unitdir}/lvm2-cmirrord.service
-
-%endif
-%endif
+%endif # enable_standalone
+%endif # enable_cmirror
+%endif # enable_cluster
 
 ##############################################################################
 # Legacy SysV init subpackage
@@ -954,7 +922,7 @@ the device-mapper event library.
 %package -n %{boom_pkgname}
 Summary: %{boom_summary}
 Version: %{boom_version}
-Release: %{boom_release}%{?dist}%{?scratch}.2
+Release: %{boom_release}%{?dist}%{?scratch}
 License: GPLv2
 Group: System Environment/Base
 BuildArch: noarch
@@ -974,20 +942,45 @@ This package provides the python2 version of boom.
 %files -n %{boom_pkgname}
 %license COPYING
 %{_mandir}/man8/boom.*
+%{_mandir}/man5/boom.*
 %{python2_sitelib}/boom*
 %{_bindir}/boom
 /etc/grub.d/42_boom
 %config(noreplace) /etc/default/boom
-/boot/*
+%dir /boot/boom
+%config(noreplace) /boot/boom/boom.conf
+%dir /boot/boom/profiles
+%config(noreplace) /boot/boom/profiles/*
+%dir /boot/boom/hosts
+%dir /boot/boom/cache
+%dir /boot/loader/entries
 %doc ../%{boom_dir}/README.md
 %doc ../%{boom_dir}/examples/
 %doc ../%{boom_dir}/tests/
 %endif
 
 %changelog
-* Thu Apr 16 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7.el7_8.2
+* Mon Jun 07 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6
+- Fix pvs/lvs/vgs failing due empty VG spotted in metadata when under load.
+
+* Sun Jun 07 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-5
+- Update boom to bug fix release 1.2.
+
+* Tue May 26 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-4
+- boom: Fix traceback in error path.
+- boom: Improve error path handling with --debug.
+
+* Tue May 19 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-3
+- Add allow_mixed_block_sizes into lvm.conf.
+- Update boom to version 1.1.
+
+* Thu Apr 16 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-2
 - No validation for thin pools not used by lvm,
-- Fix activation of incomplete VGs.
+- Add support for VDO in blkdeactivate script.
+
+* Tue Mar 24 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-1
+- Bug fix release.
+- See WHATS_NEW file for details.
 
 * Thu Mar 12 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.186-7.el7_8.1
 - Fix failing pvs with locking_type 4.
