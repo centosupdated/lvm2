@@ -1,0 +1,31 @@
+From 48105f492f7f8c157ba714217ae55c6fb50e76c0 Mon Sep 17 00:00:00 2001
+From: Maxim Plotnikov <wgh@torlan.ru>
+Date: Wed, 22 Apr 2020 00:16:29 +0300
+Subject: [PATCH] Fix scripts/lvmlocks.service.in using nonexistent --lock-opt
+ autowait
+
+The --lock-opt autowait was dropped back in 9ab6bdce01,
+and attempting to specify it has quite an opposite effect:
+no waiting is done, which makes the unit almost useless.
+
+(cherry picked from commit a509776588a5c0c0bfc2394e4d1ed717531b0257)
+---
+ scripts/lvmlocks.service.in | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/lvmlocks.service.in b/scripts/lvmlocks.service.in
+index f6a951f..a3d0bd4 100644
+--- a/scripts/lvmlocks.service.in
++++ b/scripts/lvmlocks.service.in
+@@ -8,7 +8,7 @@ Type=oneshot
+ RemainAfterExit=yes
+ 
+ # start lockspaces and wait for them to finish starting
+-ExecStart=@SBINDIR@/lvm vgchange --lock-start --lock-opt autowait
++ExecStart=@SBINDIR@/lvm vgchange --lock-start --lock-opt auto
+ 
+ # stop lockspaces and wait for them to finish stopping
+ ExecStop=@SBINDIR@/lvmlockctl --stop-lockspaces --wait 1
+-- 
+1.8.3.1
+

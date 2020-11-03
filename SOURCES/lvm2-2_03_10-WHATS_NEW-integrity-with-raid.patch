@@ -1,0 +1,24 @@
+From a08afc8d0d18b2547176e731852b816df76c63eb Mon Sep 17 00:00:00 2001
+From: David Teigland <teigland@redhat.com>
+Date: Wed, 15 Apr 2020 11:04:12 -0500
+Subject: [PATCH 3/3] WHATS_NEW: integrity with raid
+
+(cherry picked from commit 211eaa284c4df992916e0a523d0ff932aa790a98)
+---
+ WHATS_NEW | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/WHATS_NEW b/WHATS_NEW
+index 89583f7..c0267b7 100644
+--- a/WHATS_NEW
++++ b/WHATS_NEW
+@@ -1,5 +1,6 @@
+ Version 2.03.10 - 
+ =================================
++  Add integrity with raid capability.
+   Fix support for lvconvert --repair used by foreign apps (i.e. Docker).
+ 
+ Version 2.03.09 - 26th March 2020
+-- 
+1.8.3.1
+
