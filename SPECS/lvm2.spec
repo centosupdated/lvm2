@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.171
+%global device_mapper_version 1.02.175
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -51,34 +51,26 @@
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
+%global commit 8801a86a3e0c87d92b250a6477f86ef9efdb2ba0
+%global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Summary: Userland logical volume management tools
 Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.09
-Release: 5%{?dist}
+Version: 2.03.11
+Release: 0.2.20201103git%{shortcommit}%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
-Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
+#Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
+Source0: https://github.com/lvm-team/lvm2/archive/%{commit}/lvm2-%{shortcommit}.tar.gz
 Patch0: lvm2-rhel8.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-test-skip-problematic-tests.patch
-Patch3: lvm2-2_03_10-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
-Patch4: lvm2-2_03_10-test-repair-of-thin-pool-used-by-foreign-apps.patch
-Patch5: lvm2-2_03_10-WHATS_NEWS-update.patch
-Patch6: lvm2-2_03_10-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.patch
-Patch7: lvm2-2_03_10-Fix-scripts-lvmlocks.service.in-using-nonexistent-lock-opt-autowait.patch
-Patch8:  lvm2-2_03_10-move-pv_list-code-into-lib.patch
-Patch9:  lvm2-2_03_10-Allow-dm-integrity-to-be-used-for-raid-images.patch
-Patch10: lvm2-2_03_10-WHATS_NEW-integrity-with-raid.patch
-Patch11: lvm2-2_03_10-build-make-generate.patch
-Patch12: 0001-Merge-master-up-to-commit-53803821de16.patch
-Patch13: 0002-Merge-master-up-to-commit-be61bd6ff5c6.patch
-Patch14: 0003-Merge-master-up-to-commit-c1d136fea3d1.patch
+# TODO: What shall we do with this?
 # BZ 1868169:
-Patch15: 0004-Revert-wipe_lv-changes.patch
+#Patch15: 0004-Revert-wipe_lv-changes.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -133,23 +125,12 @@ or more physical volumes and creating one or more logical volumes
 (kind of logical partitions) in volume groups.
 
 %prep
-%setup -q -n LVM2.%{version}
+#%%setup -q -n LVM2.%{version}
+%setup -n lvm2-%{commit}
 %patch0 -p1 -b .backup0
 %patch1 -p1 -b .backup1
 %patch2 -p1 -b .backup2
-%patch3 -p1 -b .backup3
-%patch4 -p1 -b .backup4
-%patch5 -p1 -b .backup5
-%patch6 -p1 -b .backup6
-%patch7 -p1 -b .backup7
-%patch8 -p1 -b .backup8
-%patch9 -p1 -b .backup9
-%patch10 -p1 -b .backup10
-%patch11 -p1 -b .backup11
-%patch12 -p1 -b .backup12
-%patch13 -p1 -b .backup13
-%patch14 -p1 -b .backup14
-%patch15 -p1 -b .backup15
+#%%patch15 -p1 -b .backup15
 
 %build
 %global _default_pid_dir /run
@@ -754,6 +735,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Wed Nov 04 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.11-0.2.20201103git8801a86
+- Merge fixes from upstream up to 8801a86.
+
 * Wed Aug 12 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5
 - Revert wipe_lv changes.
 
