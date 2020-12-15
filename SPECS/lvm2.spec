@@ -33,6 +33,7 @@
 %global boom_dir boom-%{boom_version}
 
 #%%global scratch .bz1628529_4
+%global scratch .3
 
 %if 0%{?rhel}
   %ifnarch i686 x86_64 ppc64le s390x
@@ -90,6 +91,18 @@ Patch9: lvm2-2_02_188-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.
 Patch10: lvm2-make-generate-2.patch
 # BZ 1842600:
 Patch11: lvm2-2_02_188-scanning-optimize-by-checking-text-offset-and-checks.patch
+# BZ 1821970:
+Patch12: lvm2-2_02_188-blkdeactivate-add-missing-VDO_AVAILABLE-check-in-dea.patch
+# BZ 1712983:
+Patch13: lvm2-2_02_188-lvconvert-fix-conversion-to-mirrored-mirror-log-with.patch
+# BZ 1881235:
+Patch14: lvm2-2_02_188-lvmcmdlib-lvm2_init_threaded.patch                   
+# BZ 1872072:
+Patch15: lvm2-2_02_188-config-drop-reading-file-with-mmap.patch             
+Patch16: lvm2-2_02_188-filters-persistent-filter-hides-rename-failure.patch 
+# BZ 1663473:
+Patch17: lvm2-2_02_188-fsadm-handle-fsck-return-1-for-corrected-fs.patch
+Patch18: lvm2-2_02_188-fsadm-enhance-error-handling.patch
 # BZ 1777364:
 Patch50: boom-etc-Remove-executable-permission-from-etc-default-bo.patch
 Patch51: boom-man-Fix-line-starting-with.patch
@@ -159,6 +172,13 @@ or more physical volumes and creating one or more logical volumes
 %patch9 -p1 -b .add_support_for_VDO_in_blkdeactivate_script
 %patch10 -p1 -b .generate2
 %patch11 -p1 -b .scanning_optimize_by_checking_text_offset_and_checks
+%patch12 -p1 -b .blkdeactivate_add_missing_VDO_AVAILABLE_check
+%patch13 -p1 -b .fix_conversion_to_mirrored_mirror_log
+%patch14 -p1 -b .lvmcmdlib_lvm2_init_threaded
+%patch15 -p1 -b .config_drop_reading_file_with_mmap
+%patch16 -p1 -b .persistent_filter_hides_rename_failure
+%patch17 -p1 -b .fsadm_handle_fsck_return_1_for_corrected_fs
+%patch18 -p1 -b .fsadm_enhance_error_handling
 
 %build
 %global _default_pid_dir /run
@@ -960,6 +980,16 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Thu Nov 26 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6.el7_9.3
+- Fix lvresize handling of fsck exit code 1 - FS errors corrected.
+
+* Mon Oct 26 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6.el7_9.2
+- Fix dmeventd crash with modified reserved_stack configuration option.
+- Fix lvm crashing when .cache file is changed by external tools.
+
+* Mon Oct 19 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6.el7_9.1
+- Fix conversion to mirrored mirror log with larger regionsize.
+
 * Mon Jun 07 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6
 - Fix pvs/lvs/vgs failing due empty VG spotted in metadata when under load.
 
