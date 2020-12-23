@@ -51,7 +51,7 @@
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
-%global commit 9fe7aba251ff24c14277dfdf9be2d861a7699230
+%global commit b84a9927b78727efffbb257a61e9e95a648cdfab
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Summary: Userland logical volume management tools
@@ -60,7 +60,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.11
-Release: 0.3.20201210git%{shortcommit}%{?dist}
+Release: 0.4.20201222git%{shortcommit}%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 #Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
@@ -735,6 +735,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Dec 22 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.11-0.4.20201222gitb84a992
+- Merge fixes from upstream up to b84a992.
+
 * Thu Dec 10 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.11-0.3.20201210git9fe7aba
 - Merge fixes from upstream up to 9fe7aba.
 
