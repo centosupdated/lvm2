@@ -57,7 +57,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.11
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
@@ -92,6 +92,8 @@ Patch20: lvm2-2_03_12-lvcreate-use-lv_passes_readonly_filter.patch
 Patch21: lvm2-2_03_12-test-check-read_only_volume_list-tagging-works.patch
 # BZ 1859659:
 Patch22: lvm2-2_03_12-filter-mpath-work-with-nvme-devices.patch
+# BZ 1925871:
+Patch23: lvm2-2_03_12-dev_get_primary_dev-fix-invalid-path-check.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -170,6 +172,7 @@ or more physical volumes and creating one or more logical volumes
 %patch20 -p1 -b .backup20
 %patch21 -p1 -b .backup21
 %patch22 -p1 -b .backup22
+%patch23 -p1 -b .backup23
 
 %build
 %global _default_pid_dir /run
@@ -774,6 +777,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Thu Feb 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-4
+- Fix "Failed to get primary device" for NVMe devices.
+
 * Wed Feb 03 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-3
 - Fix mpath filtering of NVMe devices.
 - Check if lvcreate passes read_only_volume_list with tags and skips zeroing.
