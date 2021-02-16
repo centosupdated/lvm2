@@ -58,7 +58,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.09
-Release: 5%{?dist}
+Release: 5%{?dist}.2
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
@@ -79,6 +79,9 @@ Patch13: 0002-Merge-master-up-to-commit-be61bd6ff5c6.patch
 Patch14: 0003-Merge-master-up-to-commit-c1d136fea3d1.patch
 # BZ 1868169:
 Patch15: 0004-Revert-wipe_lv-changes.patch
+# BZ 1895081:
+Patch16: lvm2-2_03_11-man-lvmvdo-update.patch
+Patch17: lvm2-2_03_11-man-update-lvmvdo.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -150,6 +153,8 @@ or more physical volumes and creating one or more logical volumes
 %patch13 -p1 -b .backup13
 %patch14 -p1 -b .backup14
 %patch15 -p1 -b .backup15
+%patch16 -p1 -b .backup16
+%patch17 -p1 -b .backup17
 
 %build
 %global _default_pid_dir /run
@@ -754,6 +759,12 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Wed Dec 09 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5.el8_3.2
+- Update lvmvdo man page.
+
+* Wed Dec 02 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5.el8_3.1
+- Update lvmvdo man page.
+
 * Wed Aug 12 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5
 - Revert wipe_lv changes.
 
