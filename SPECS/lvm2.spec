@@ -57,7 +57,7 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.11
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
@@ -94,6 +94,10 @@ Patch21: lvm2-2_03_12-test-check-read_only_volume_list-tagging-works.patch
 Patch22: lvm2-2_03_12-filter-mpath-work-with-nvme-devices.patch
 # BZ 1925871:
 Patch23: lvm2-2_03_12-dev_get_primary_dev-fix-invalid-path-check.patch
+# BZ 1931893:
+Patch24: lvm2-2_03_12-fsadm-avoid-access-to-unbound-variable.patch
+Patch25: lvm2-2_03_12-tests-remove-local-setting-of-LVM_BINARY.patch
+Patch26: lvm2-2_03_12-man-Fix-wording-in-lvmthin-7.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -173,6 +177,9 @@ or more physical volumes and creating one or more logical volumes
 %patch21 -p1 -b .backup21
 %patch22 -p1 -b .backup22
 %patch23 -p1 -b .backup23
+%patch24 -p1 -b .backup24
+%patch25 -p1 -b .backup25
+%patch26 -p1 -b .backup26
 
 %build
 %global _default_pid_dir /run
@@ -777,6 +784,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Thu Feb 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-5
+- Fix fsadm failure due to accessing unbound variable.
+
 * Thu Feb 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-4
 - Fix "Failed to get primary device" for NVMe devices.
 
