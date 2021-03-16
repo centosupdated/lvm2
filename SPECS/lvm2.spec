@@ -33,7 +33,7 @@
 %global boom_dir boom-%{boom_version}
 
 #%%global scratch .bz1628529_4
-%global scratch .3
+%global scratch .4
 
 %if 0%{?rhel}
   %ifnarch i686 x86_64 ppc64le s390x
@@ -103,6 +103,10 @@ Patch16: lvm2-2_02_188-filters-persistent-filter-hides-rename-failure.patch
 # BZ 1663473:
 Patch17: lvm2-2_02_188-fsadm-handle-fsck-return-1-for-corrected-fs.patch
 Patch18: lvm2-2_02_188-fsadm-enhance-error-handling.patch
+# BZ 1905072:
+Patch19: lvm2-2_02_188-fsadm-better-check-for-getsize64-support.patch
+Patch20: lvm2-2_02_188-fsadm-fix-bash-artihmetic.patch
+Patch21: lvm2-2_02_188-fsadm-fix-unbound-variable-usage.patch
 # BZ 1777364:
 Patch50: boom-etc-Remove-executable-permission-from-etc-default-bo.patch
 Patch51: boom-man-Fix-line-starting-with.patch
@@ -179,6 +183,9 @@ or more physical volumes and creating one or more logical volumes
 %patch16 -p1 -b .persistent_filter_hides_rename_failure
 %patch17 -p1 -b .fsadm_handle_fsck_return_1_for_corrected_fs
 %patch18 -p1 -b .fsadm_enhance_error_handling
+%patch19 -p1 -b .fsadm_better_check_for_getsize64_support
+%patch20 -p1 -b .fsadm_fix_bash_artihmetic
+%patch21 -p1 -b .fsadm_fix_unbound_variable_usage
 
 %build
 %global _default_pid_dir /run
@@ -980,6 +987,9 @@ This package provides the python2 version of boom.
 %endif
 
 %changelog
+* Mon Feb 08 2021 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6.el7_9.4
+- Fix fsadm behavior with missing parameters.
+
 * Thu Nov 26 2020 Marian Csontos <mcsontos@redhat.com> - 7:2.02.187-6.el7_9.3
 - Fix lvresize handling of fsck exit code 1 - FS errors corrected.
 
