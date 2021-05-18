@@ -1,0 +1,16 @@
+ scripts/fsadm.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/fsadm.sh b/scripts/fsadm.sh
+index 2cb1fc7..4f59cee 100755
+--- a/scripts/fsadm.sh
++++ b/scripts/fsadm.sh
+@@ -163,7 +163,7 @@ cleanup() {
+ 		_FSADM_EXTOFF=$EXTOFF
+ 		export _FSADM_YES _FSADM_EXTOFF
+ 		unset FSADM_RUNNING
+-		test -n "$LVM_BINARY" && PATH=$_SAVEPATH
++		test -n "${LVM_BINARY-}" && PATH=$_SAVEPATH
+ 		dry exec "$LVM" lvresize $VERB $FORCE -r -L"${NEWSIZE_ORIG}b" "$VOLUME_ORIG"
+ 	fi
+ 

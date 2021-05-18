@@ -1,18 +1,12 @@
-From 74f05f17ea3d1a3639a65ba337f2b7df7f4981bf Mon Sep 17 00:00:00 2001
-From: Marian Csontos <mcsontos@redhat.com>
-Date: Sun, 18 Aug 2019 17:31:30 +0200
-Subject: [PATCH 3/8] lvm2: test: skip-problematic-tests
-
----
  test/dbus/lvmdbustest.py     | 1 +
  test/shell/lvcreate-usage.sh | 6 +++---
  2 files changed, 4 insertions(+), 3 deletions(-)
 
 diff --git a/test/dbus/lvmdbustest.py b/test/dbus/lvmdbustest.py
-index 8753e65..b2986bf 100755
+index efa1afb..473bb94 100755
 --- a/test/dbus/lvmdbustest.py
 +++ b/test/dbus/lvmdbustest.py
-@@ -1821,6 +1821,7 @@ class TestDbusService(unittest.TestCase):
+@@ -1851,6 +1851,7 @@ class TestDbusService(unittest.TestCase):
  		# path to it.  Additionally, we will take the symlink and do a lookup
  		# (Manager.LookUpByLvmId) using it and the original device path to
  		# ensure that we can find the PV.
@@ -43,6 +37,3 @@ index 6d46939..9e00f1c 100644
  lvremove -ff $vg
  
  #
--- 
-1.8.3.1
-

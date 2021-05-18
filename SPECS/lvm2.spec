@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.171
+%global device_mapper_version 1.02.175
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -51,37 +51,53 @@
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
-
 Summary: Userland logical volume management tools
 Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.09
-Release: 5%{?dist}.2
+Version: 2.03.11
+Release: 5%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-test-skip-problematic-tests.patch
-Patch3: lvm2-2_03_10-lvconvert-no-validation-for-thin-pools-not-used-by-lvm.patch
-Patch4: lvm2-2_03_10-test-repair-of-thin-pool-used-by-foreign-apps.patch
-Patch5: lvm2-2_03_10-WHATS_NEWS-update.patch
-Patch6: lvm2-2_03_10-blkdeactivate-add-support-for-VDO-in-blkdeactivate-script.patch
-Patch7: lvm2-2_03_10-Fix-scripts-lvmlocks.service.in-using-nonexistent-lock-opt-autowait.patch
-Patch8:  lvm2-2_03_10-move-pv_list-code-into-lib.patch
-Patch9:  lvm2-2_03_10-Allow-dm-integrity-to-be-used-for-raid-images.patch
-Patch10: lvm2-2_03_10-WHATS_NEW-integrity-with-raid.patch
-Patch11: lvm2-2_03_10-build-make-generate.patch
-Patch12: 0001-Merge-master-up-to-commit-53803821de16.patch
-Patch13: 0002-Merge-master-up-to-commit-be61bd6ff5c6.patch
-Patch14: 0003-Merge-master-up-to-commit-c1d136fea3d1.patch
-# BZ 1868169:
-Patch15: 0004-Revert-wipe_lv-changes.patch
-# BZ 1895081:
-Patch16: lvm2-2_03_11-man-lvmvdo-update.patch
-Patch17: lvm2-2_03_11-man-update-lvmvdo.patch
+Patch3: lvm2-2_03_12-lvmlockd-sscanf-buffer-size-warnings.patch
+# BZ 1915497:
+Patch4: lvm2-2_03_12-alloc-enhance-estimation-of-sufficient_pes_free.patch
+Patch5: lvm2-2_03_12-tests-check-thin-pool-corner-case-allocs.patch
+Patch6: lvm2-2_03_12-tests-check-full-zeroing-of-thin-pool-metadata.patch
+# BZ 1915580:
+Patch7: lvm2-2_03_12-integrity-fix-segfault-on-error-path-when-replacing-.patch
+# BZ 1872695:
+Patch8: lvm2-2_03_12-devs-remove-invalid-path-name-aliases.patch
+Patch9: lvm2-2_03_12-make-generate.patch
+Patch10: lvm2-2_03_12-label_scan-fix-missing-free-of-filtered_devs.patch
+# BZ 1917920:
+Patch11: lvm2-2_03_12-pvck-fix-warning-and-exit-code-for-non-4k-mda1-offse.patch
+Patch12: lvm2-2_03_12-WHATS_NEW-update.patch
+# BZ 1921214:
+Patch13: lvm2-2_03_12-writecache-use-cleaner-message-instead-of-table-relo.patch
+# BZ 1909699:
+Patch14: lvm2-2_03_12-man-update-lvmthin.patch
+Patch15: lvm2-2_03_12-thin-improve-16g-support-for-thin-pool-metadata.patch
+Patch16: lvm2-2_03_12-pool-limit-pmspare-to-16GiB.patch
+Patch17: lvm2-2_03_12-cache-reuse-code-for-metadata-min_max.patch
+Patch18: lvm2-2_03_12-tests-check-16G-thin-pool-metadata-size.patch
+Patch19: lvm2-2_03_12-tests-update-thin-and-cache-checked-messages.patch
+# BZ 1914389:
+Patch20: lvm2-2_03_12-lvcreate-use-lv_passes_readonly_filter.patch
+Patch21: lvm2-2_03_12-test-check-read_only_volume_list-tagging-works.patch
+# BZ 1859659:
+Patch22: lvm2-2_03_12-filter-mpath-work-with-nvme-devices.patch
+# BZ 1925871:
+Patch23: lvm2-2_03_12-dev_get_primary_dev-fix-invalid-path-check.patch
+# BZ 1931893:
+Patch24: lvm2-2_03_12-fsadm-avoid-access-to-unbound-variable.patch
+Patch25: lvm2-2_03_12-tests-remove-local-setting-of-LVM_BINARY.patch
+Patch26: lvm2-2_03_12-man-Fix-wording-in-lvmthin-7.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -155,6 +171,15 @@ or more physical volumes and creating one or more logical volumes
 %patch15 -p1 -b .backup15
 %patch16 -p1 -b .backup16
 %patch17 -p1 -b .backup17
+%patch18 -p1 -b .backup18
+%patch19 -p1 -b .backup19
+%patch20 -p1 -b .backup20
+%patch21 -p1 -b .backup21
+%patch22 -p1 -b .backup22
+%patch23 -p1 -b .backup23
+%patch24 -p1 -b .backup24
+%patch25 -p1 -b .backup25
+%patch26 -p1 -b .backup26
 
 %build
 %global _default_pid_dir /run
@@ -759,11 +784,45 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
-* Wed Dec 09 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5.el8_3.2
-- Update lvmvdo man page.
+* Thu Feb 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-5
+- Fix fsadm failure due to accessing unbound variable.
 
-* Wed Dec 02 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5.el8_3.1
-- Update lvmvdo man page.
+* Thu Feb 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-4
+- Fix "Failed to get primary device" for NVMe devices.
+
+* Wed Feb 03 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-3
+- Fix mpath filtering of NVMe devices.
+- Check if lvcreate passes read_only_volume_list with tags and skips zeroing.
+- Limit pool metadata spare to 16GiB.
+- Improves conversion and allocation of pool metadata.
+- Fix different limits used for metadata by lvm2 and thin-tools.
+- Fix interrupting lvconvert --splitcache command with striped origin volumes.
+
+* Thu Jan 28 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-2
+- Fix problem with wiping of converted LVs.
+- Fix memleak in scanning.
+- Fix corner case allocation for thin-pools.
+
+* Fri Jan 08 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.11-1
+- Fix pvck handling MDA at offset different from 4096.
+- Partial or degraded activation of writecache is not allowed.
+- Enhance error handling in fsadm and handle correct fsck result.
+- Dmeventd lvm plugin ignores higher reserved_stack lvm.conf values.
+- Support using BLKZEROOUT for clearing devices.
+- Fixed interrup handling.
+- Fix block cache when device has too many failing writes.
+- Fix block cache waiting for IO completion with failing disks.
+- Add configure --enable-editline support as an alternative to readline.
+- Enhance reporting and error handling when creating thin volumes.
+- Enable vgsplit for VDO volumes.
+- Lvextend of vdo pool volumes ensure at least 1 new VDO slab is added.
+- Restore lost signal blocking while VG lock is held.
+- Improve estimation of needed extents when creating thin-pool.
+- Use extra 1% when resizing thin-pool metadata LV with --use-policy.
+- Enhance --use-policy percentage rounding.
+- Allow pvmove of writecache origin.
+- Report integrity fields.
+- Integrity volumes defaults to journal mode.
 
 * Wed Aug 12 2020 Marian Csontos <mcsontos@redhat.com> - 2.03.09-5
 - Revert wipe_lv changes.
