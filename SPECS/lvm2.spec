@@ -67,7 +67,7 @@ Version: 2.03.12
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 2%{?dist}%{?rel_suffix}
+Release: 3%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -81,6 +81,13 @@ Patch1: lvm2-set-default-preferred_names.patch
 Patch2: lvm2-test-skip-problematic-tests.patch
 # BZ 1961890
 Patch3: lvm2-2_03_13-vdo-fix-preload-of-kvdo.patch
+# BZ 1964622:
+Patch4: lvm2-2_03_13-lvremove-fix-removing-thin-pool-with-writecache-on-d.patch
+# BZ 1957898:
+Patch5: lvm2-2_03_13-enable-command-syntax-for-thin-and-writecache.patch
+# BZ 1872903:
+Patch6: lvm2-2_03_13-writecache-fix-lv_on_pmem.patch
+Patch7: lvm2-2_03_13-writecache-don-t-pvmove-device-used-by-writecache.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -144,6 +151,10 @@ or more physical volumes and creating one or more logical volumes
 %patch1 -p1 -b .backup1
 %patch2 -p1 -b .backup2
 %patch3 -p1 -b .backup3
+%patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
 
 %build
 %global _default_pid_dir /run
@@ -752,6 +763,10 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Jun 15 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-3
+- Allow extending thin-pool data with writecache on top.
+- Fix removing thin-pool data converted to writeache.
+
 * Tue Jun 01 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-2
 - Fix loading of VDO kernel module.
 
