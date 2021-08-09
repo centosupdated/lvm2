@@ -67,7 +67,7 @@ Version: 2.03.12
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 3%{?dist}%{?rel_suffix}
+Release: 5%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -88,6 +88,20 @@ Patch5: lvm2-2_03_13-enable-command-syntax-for-thin-and-writecache.patch
 # BZ 1872903:
 Patch6: lvm2-2_03_13-writecache-fix-lv_on_pmem.patch
 Patch7: lvm2-2_03_13-writecache-don-t-pvmove-device-used-by-writecache.patch
+# BZ 1957898:
+Patch8: lvm2-2_03_13-lvconvert-allow-writecache-with-other-thinpool-comma.patch
+# BZ 1922312:
+Patch9: lvm2-2_03_13-devices-don-t-use-deleted-loop-backing-file-for-devi.patch
+Patch10: lvm2-2_03_13-lvmdevices-add-deviceidtype-option.patch
+# BZ 1974901:
+Patch11: lvm2-2_03_13-device_id-handle-scsi_debug-wwid.patch
+# BZ 1930261:
+Patch12: lvm2-2_03_13-lvconvert-fix-vdo-virtual-size-when-specified.patch
+Patch13: lvm2-2_03_13-vdo-rename-variable-vdo_pool_zero.patch
+Patch14: lvm2-2_03_13-vdo-support-vdo_pool_header_size.patch
+Patch15: lvm2-2_03_13-vdo-add-vdoimport-support.patch
+Patch16: lvm2-2_03_13-man-vdoimport-page.patch
+Patch17: lvm2-make-generate.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -155,6 +169,16 @@ or more physical volumes and creating one or more logical volumes
 %patch5 -p1 -b .backup5
 %patch6 -p1 -b .backup6
 %patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
+%patch15 -p1 -b .backup15
+%patch16 -p1 -b .backup16
+%patch17 -p1 -b .backup17
 
 %build
 %global _default_pid_dir /run
@@ -299,6 +323,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/pvresize
 %{_sbindir}/pvs
 %{_sbindir}/pvscan
+%{_sbindir}/vdoimport
 %{_sbindir}/vgcfgbackup
 %{_sbindir}/vgcfgrestore
 %{_sbindir}/vgchange
@@ -367,6 +392,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_mandir}/man8/vgdisplay.8.gz
 %{_mandir}/man8/vgexport.8.gz
 %{_mandir}/man8/vgextend.8.gz
+%{_mandir}/man8/vdoimport.8.gz
 %{_mandir}/man8/vgimport.8.gz
 %{_mandir}/man8/vgimportclone.8.gz
 %{_mandir}/man8/vgimportdevices.8.gz
@@ -763,6 +789,14 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Jul 13 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-5
+- Fix device_id handling of scsi_debug WWID.
+- Add vdoimport support.
+
+* Tue Jun 22 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-4
+- Fix conversion of writecache LVs to thin pool data volume.
+- Add deviceidtype option for lvmdevices.
+
 * Tue Jun 15 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-3
 - Allow extending thin-pool data with writecache on top.
 - Fix removing thin-pool data converted to writeache.
