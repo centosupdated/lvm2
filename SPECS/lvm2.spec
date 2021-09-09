@@ -68,7 +68,7 @@ Version: 2.03.12
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 6%{?dist}%{?rel_suffix}
+Release: 8%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -112,6 +112,8 @@ Patch21: lvm2-2_03_13-test.patch
 Patch22: lvm2-2_03_13-vgmerge-remove-one-of-merge-pmspare-LVs.patch
 Patch23: lvm2-2_03_13-vgmerge-support-option-poolmetadataspare.patch
 Patch24: lvm2-2_03_13-tests-extend-vgmerge-testing.patch
+# BZ 1986930:
+Patch25: lvm2-2_03_14-vdo-Rename-vdoimport-to-lvm_import_vdo.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -196,6 +198,7 @@ or more physical volumes and creating one or more logical volumes
 %patch22 -p1 -b .backup22
 %patch23 -p1 -b .backup23
 %patch24 -p1 -b .backup24
+%patch25 -p1 -b .backup25
 
 %build
 %global _default_pid_dir /run
@@ -314,6 +317,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %if %{enable_lvmpolld}
 %{_sbindir}/lvmpolld
 %endif
+%{_sbindir}/lvm_import_vdo
 
 # Other files
 %defattr(444,root,root,-)
@@ -340,7 +344,6 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/pvresize
 %{_sbindir}/pvs
 %{_sbindir}/pvscan
-%{_sbindir}/vdoimport
 %{_sbindir}/vgcfgbackup
 %{_sbindir}/vgcfgrestore
 %{_sbindir}/vgchange
@@ -409,7 +412,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_mandir}/man8/vgdisplay.8.gz
 %{_mandir}/man8/vgexport.8.gz
 %{_mandir}/man8/vgextend.8.gz
-%{_mandir}/man8/vdoimport.8.gz
+%{_mandir}/man8/lvm_import_vdo.8.gz
 %{_mandir}/man8/vgimport.8.gz
 %{_mandir}/man8/vgimportclone.8.gz
 %{_mandir}/man8/vgimportdevices.8.gz
@@ -804,6 +807,12 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Thu Aug 26 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-8
+- Rename vdoimport to lvm_import_vdo.
+
+* Wed Aug 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-7
+- Fix missing executable flag on vdoimport.
+
 * Tue Aug 03 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-6
 - Fix handling of pmspare by vgsplit, vgmerge and vgremove.
 - Fix detection of active components of external origin volume.
