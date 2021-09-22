@@ -41,15 +41,6 @@
   %endif
 %endif
 
-%if %{enable_cluster}
-  %global configure_cluster --with-cluster=internal
-  %if %{enable_cmirror}
-    %global configure_cmirror --enable-cmirrord
-  %endif
-%else
-    %global configure_cluster --with-cluster=internal
-%endif
-
 %global from_snapshot 0
 %if 0%{?from_snapshot}
 %global commit 4dc5d4ac7e7a9457ccc46ff04796b347e58bf4da
@@ -68,7 +59,7 @@ Version: 2.03.12
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 8%{?dist}%{?rel_suffix}
+Release: 10%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -114,6 +105,17 @@ Patch23: lvm2-2_03_13-vgmerge-support-option-poolmetadataspare.patch
 Patch24: lvm2-2_03_13-tests-extend-vgmerge-testing.patch
 # BZ 1986930:
 Patch25: lvm2-2_03_14-vdo-Rename-vdoimport-to-lvm_import_vdo.patch
+# BZs #1930261 #1986885 #1986915 #1988504 #1989650 #1996227:
+Patch26: lvm2-2_03_14-vdo-fixes.patch
+Patch27: lvm2-2_03_14-vdo-lvm_import_vdo-fix-max_discard-size.patch
+Patch28: lvm2-2_03_14-vdo-better-message-for-missing-device.patch
+Patch29: lvm2-2_03_14-vdo-more-lvm_import_vdo-fixes.patch
+Patch30: lvm2-2_03_14-vdo-fix-conversion-of-large-virtual-sizes.patch
+Patch31: lvm2-2_03_14-vdo-read-new-sysfs-path.patch
+Patch32: lvm2-2_03_14-tests-check-lvm2-parses-vdo-statistics.patch
+Patch33: lvm2-2_03_14-vdo-lvm_import_vdo-script-needs-to-continue-when-vgn.patch
+Patch34: lvm2-2_03_14-vdo-man-page-updates.patch
+Patch35: lvm2-2_03_14-vdo-prompt-with-no-return-failure.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -199,6 +201,16 @@ or more physical volumes and creating one or more logical volumes
 %patch23 -p1 -b .backup23
 %patch24 -p1 -b .backup24
 %patch25 -p1 -b .backup25
+%patch26 -p1 -b .backup26
+%patch27 -p1 -b .backup27
+%patch28 -p1 -b .backup28
+%patch29 -p1 -b .backup29
+%patch30 -p1 -b .backup30
+%patch31 -p1 -b .backup31
+%patch32 -p1 -b .backup32
+%patch33 -p1 -b .backup33
+%patch34 -p1 -b .backup34
+%patch35 -p1 -b .backup35
 
 %build
 %global _default_pid_dir /run
@@ -208,48 +220,68 @@ or more physical volumes and creating one or more logical volumes
 
 %global _udevdir %{_prefix}/lib/udev/rules.d
 
-%global configure_udev --with-udevdir=%{_udevdir} --enable-udev_sync
-
-%if %{enable_cache}
-%global configure_cache --with-cache=internal
+# FIXME: Dropped in rhel9, do we need to keep this for "compatibility"?
+%if %{enable_cluster}
+  %global configure_cluster --with-cluster=internal
+  %if %{enable_cmirror}
+    %global configure_cmirror --enable-cmirrord
+  %endif
+%else
+    %global configure_cluster --with-cluster=internal
 %endif
 
+%configure\
+  --with-default-dm-run-dir=%{_default_dm_run_dir} \
+  --with-default-run-dir=%{_default_run_dir} \
+  --with-default-pid-dir=%{_default_pid_dir} \
+  --with-default-locking-dir=%{_default_locking_dir} \
+  --with-usrlibdir=%{_libdir} \
+  --enable-fsadm \
+  --enable-write_install \
+  --with-user= \
+  --with-group= \
+  --with-device-uid=0 \
+  --with-device-gid=6 \
+  --with-device-mode=0660 \
+  --enable-pkgconfig \
+  --enable-cmdlib \
+  --enable-dmeventd \
+  --enable-blkid_wiping \
+  %{?configure_cluster} \
+  %{?configure_cmirror} \
+  --with-udevdir=%{_udevdir} --enable-udev_sync \
 %if %{enable_thin}
-%global configure_thin --with-thin=internal
+  --with-thin=internal \
 %endif
-
+%if %{enable_cache}
+  --with-cache=internal \
+%endif
+%if %{enable_lvmpolld}
+  --enable-lvmpolld \
+%endif
 %if %{enable_lockd_dlm}
-%global configure_lockd_dlm --enable-lvmlockd-dlm --enable-lvmlockd-dlmcontrol
+  --enable-lvmlockd-dlm --enable-lvmlockd-dlmcontrol \
 %endif
 %if %{enable_lockd_sanlock}
-%global configure_lockd_sanlock --enable-lvmlockd-sanlock
+  --enable-lvmlockd-sanlock \
 %endif
-
-%if %{enable_lvmpolld}
-%global configure_lvmpolld --enable-lvmpolld
-%endif
-
 %if %{enable_lvmdbusd}
-%global configure_lvmdbusd --enable-dbus-service --enable-notify-dbus
+  --enable-dbus-service --enable-notify-dbus \
 %endif
-
 %if %{enable_dmfilemapd}
-%global configure_dmfilemapd --enable-dmfilemapd
+  --enable-dmfilemapd \
 %endif
-
-%if %{enable_vdo}
-%global configure_vdo --with-vdo=internal --with-vdo-format=%{_bindir}/vdoformat
-%endif
-
 %if %{enable_writecache}
-%global configure_writecache --with-writecache=internal
+  --with-writecache=internal \
 %endif
-
+%if %{enable_vdo}
+  --with-vdo=internal --with-vdo-format=%{_bindir}/vdoformat \
+%endif
+  %{?configure_integrity} \
 %if %{enable_integrity}
-%global configure_integrity --with-integrity=internal
+  --with-integrity=internal \
 %endif
-
-%configure --with-default-dm-run-dir=%{_default_dm_run_dir} --with-default-run-dir=%{_default_run_dir} --with-default-pid-dir=%{_default_pid_dir} --with-default-locking-dir=%{_default_locking_dir} --with-usrlibdir=%{_libdir} --enable-fsadm --enable-write_install --with-user= --with-group= --with-device-uid=0 --with-device-gid=6 --with-device-mode=0660 --enable-pkgconfig --enable-cmdlib --enable-dmeventd --enable-blkid_wiping %{?configure_cluster} %{?configure_cmirror} %{?configure_udev} %{?configure_thin} %{?configure_cache} %{?configure_lvmpolld} %{?configure_lockd_dlm} %{?configure_lockd_sanlock} %{?configure_lvmdbusd} %{?configure_dmfilemapd} %{?configure_writecache} %{?configure_vdo} %{?configure_integrity} --disable-silent-rules
+  --disable-silent-rules
 
 make %{?_smp_mflags}
 
@@ -807,6 +839,13 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Mon Sep 20 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-10
+- Fix incorrect memory free.
+
+* Fri Sep 17 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-9
+- Fix various lvm_import_vdo issues.
+- Fix conversion to vdo when virtual size is above 2TiB.
+
 * Thu Aug 26 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-8
 - Rename vdoimport to lvm_import_vdo.
 
