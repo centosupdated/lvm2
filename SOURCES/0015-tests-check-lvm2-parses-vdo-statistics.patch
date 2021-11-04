@@ -1,0 +1,26 @@
+From 7bca889c8921d6d76395a6ecd7ba9c4c46cf51ec Mon Sep 17 00:00:00 2001
+From: Zdenek Kabelac <zkabelac@redhat.com>
+Date: Thu, 9 Sep 2021 15:22:20 +0200
+Subject: [PATCH 3/3] tests: check lvm2 parses vdo statistics
+
+(cherry picked from commit bd2dae464386033241afa35934cdeddfe47f6a77)
+(cherry picked from commit 155d8c55086b09528de799425e77f7aeafd9b165)
+---
+ test/shell/lvcreate-vdo.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/test/shell/lvcreate-vdo.sh b/test/shell/lvcreate-vdo.sh
+index d66e353..5b370fb 100644
+--- a/test/shell/lvcreate-vdo.sh
++++ b/test/shell/lvcreate-vdo.sh
+@@ -47,6 +47,7 @@ fi
+ check lv_field $vg/$lv1 size "<1.24g"
+ check lv_field $vg/${lv2} size "4.00g"
+ check lv_field $vg/${lv2}_vdata size "4.00g"
++check lv_field $vg/${lv1} data_percent "0.00"
+ lvremove -ff $vg
+ 
+ 
+-- 
+1.8.3.1
+

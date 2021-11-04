@@ -1,0 +1,25 @@
+From 13439caa0aa13a43cfaf066f55e50c4c5345146b Mon Sep 17 00:00:00 2001
+From: David Teigland <teigland@redhat.com>
+Date: Tue, 16 Mar 2021 09:52:13 -0500
+Subject: [PATCH 02/11] config: change default use_devicesfile to 1
+
+---
+ lib/config/defaults.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/config/defaults.h b/lib/config/defaults.h
+index 66eece5..a7a2a06 100644
+--- a/lib/config/defaults.h
++++ b/lib/config/defaults.h
+@@ -322,7 +322,7 @@
+ 
+ #define DEFAULT_MD_COMPONENT_CHECKS "auto"
+ 
+-#define DEFAULT_USE_DEVICES_FILE 0
++#define DEFAULT_USE_DEVICES_FILE 1
+ #define DEFAULT_DEVICES_FILE "system.devices"
+ 
+ #define DEFAULT_SEARCH_FOR_DEVNAMES "auto"
+-- 
+1.8.3.1
+
