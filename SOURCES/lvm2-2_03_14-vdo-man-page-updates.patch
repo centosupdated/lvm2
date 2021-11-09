@@ -1,0 +1,27 @@
+From 073cdd0ba8c39a0330e73773c92d78546d06e687 Mon Sep 17 00:00:00 2001
+From: Zdenek Kabelac <zkabelac@redhat.com>
+Date: Fri, 10 Sep 2021 01:15:01 +0200
+Subject: [PATCH 4/5] vdo: man page updates
+
+(cherry picked from commit 812653d59806439379d80bb8124f6962ae42d46a)
+---
+ man/lvm_import_vdo.8_main | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/man/lvm_import_vdo.8_main b/man/lvm_import_vdo.8_main
+index ee817a0..c6cb5c3 100644
+--- a/man/lvm_import_vdo.8_main
++++ b/man/lvm_import_vdo.8_main
+@@ -45,6 +45,9 @@ Specifies the name of converted VDO LV. When the name is not specified,
+ some automatic name is selected. In case the converted VDO volume is
+ already using LV a backend device, the name of this LV is used for VDO LV.
+ In this case also the of volume group must stay same.
++Automatic name may change between releases and currently selects
++"vdolv" as LV name and VG name is selected from sequence
++"vdovg", "vdovg1", ...
+ .
+ .TP
+ .BR -v | --verbose
+-- 
+1.8.3.1
+
