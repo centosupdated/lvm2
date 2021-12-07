@@ -1,6 +1,7 @@
-%global device_mapper_version 1.02.179
+%global device_mapper_version 1.02.181
 
 %global enable_cache 1
+%global enable_cluster 1
 %global enable_lvmdbusd 1
 %global enable_lvmlockd 1
 %global enable_lvmpolld 1
@@ -28,12 +29,19 @@
 
 %if 0%{?rhel} && 0%{?rhel} <= 8
   %ifnarch i686 x86_64 ppc64le s390x
+    %global enable_cluster 0
     %global enable_lockd_dlm 0
   %endif
 
   %ifnarch x86_64 ppc64 aarch64
     %global enable_lockd_sanlock 0
   %endif
+%endif
+
+%if %{enable_cluster}
+  %global configure_cluster --with-cluster=internal
+%else
+    %global configure_cluster --with-cluster=internal
 %endif
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
@@ -44,30 +52,12 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.13
-Release: 2%{?dist}
+Version: 2.03.14
+Release: 1%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch1: lvm2-set-default-preferred_names.patch
-Patch2: 0001-config-comment-all-default-settings.patch
-Patch3: 0002-config-change-default-use_devicesfile-to-1.patch
-Patch4: 0003-system_id-new-appmachineid-option.patch
-Patch5: 0004-pvscan-add-options-listlvs-listvg-checkcomplete.patch
-Patch6: 0005-logging-to-the-systemd-journal.patch
-Patch7: 0006-new-udev-autoactivation.patch
-Patch8: 0007-configure-update.patch
-Patch9: 0008-add-dracut-files.patch
-Patch10: 0009-lvmdbusd-Use-ID_FS_TYPE-UDev-property-in-udevwatch.patch
-Patch11: 0010-udev-vgchange-skip-hints-and-keep-transient-service-.patch
-Patch12: 0011-make-generate.patch
-Patch13: 0012-test-Fix-system_id-test.patch
-# 8.5 ex+ BZ 1996227:
-Patch14: 0013-vdo-fix-conversion-of-large-virtual-sizes.patch
-# BZ 1999568:
-Patch15: 0014-vdo-read-new-sysfs-path.patch
-Patch16: 0015-tests-check-lvm2-parses-vdo-statistics.patch
-Patch17: 0016-filters-fix-memleak-on-mpath-filter-destroy.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -79,7 +69,10 @@ BuildRequires: libblkid-devel >= %{util_linux_version}
 BuildRequires: ncurses-devel
 BuildRequires: libedit-devel
 BuildRequires: libaio-devel
-%if %{enable_lockd_dlm}
+%if %{enable_cluster}
+BuildRequires: corosynclib-devel >= %{corosync_version}
+%endif
+%if %{enable_cluster} || %{enable_lockd_dlm}
 BuildRequires: dlm-devel >= %{dlm_version}
 %endif
 BuildRequires: module-init-tools
@@ -122,22 +115,6 @@ or more physical volumes and creating one or more logical volumes
 %prep
 %setup -q -n LVM2.%{version}
 %patch1 -p1 -b .backup1
-%patch2 -p1 -b .backup2
-%patch3 -p1 -b .backup3
-%patch4 -p1 -b .backup4
-%patch5 -p1 -b .backup5
-%patch6 -p1 -b .backup6
-%patch7 -p1 -b .backup7
-%patch8 -p1 -b .backup8
-%patch9 -p1 -b .backup9
-%patch10 -p1 -b .backup10
-%patch11 -p1 -b .backup11
-%patch12 -p1 -b .backup12
-%patch13 -p1 -b .backup13
-%patch14 -p1 -b .backup14
-%patch15 -p1 -b .backup15
-%patch16 -p1 -b .backup16
-%patch17 -p1 -b .backup17
 
 %build
 %global _default_pid_dir /run
@@ -164,6 +141,7 @@ or more physical volumes and creating one or more logical volumes
   --enable-cmdlib \
   --enable-dmeventd \
   --enable-blkid_wiping \
+  %{?configure_cluster} \
   --with-udevdir=%{_udevdir} --enable-udev_sync \
 %if %{enable_thin}
   --with-thin=internal \
@@ -266,7 +244,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %if %{enable_lvmpolld}
 %{_sbindir}/lvmpolld
 %endif
-%{_sbindir}/vdoimport
+%{_sbindir}/lvm_import_vdo
 
 # Other files
 %defattr(444,root,root,-)
@@ -352,7 +330,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_mandir}/man8/pvresize.8.gz
 %{_mandir}/man8/pvs.8.gz
 %{_mandir}/man8/pvscan.8.gz
-%{_mandir}/man8/vdoimport.8.gz
+%{_mandir}/man8/lvm_import_vdo.8.gz
 %{_mandir}/man8/vgcfgbackup.8.gz
 %{_mandir}/man8/vgcfgrestore.8.gz
 %{_mandir}/man8/vgchange.8.gz
@@ -707,8 +685,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
-* Fri Sep 17 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.13-2
-- Fix VDO module compatibility issue.
+* Wed Oct 20 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-1
+- Update to upstream version 2.03.14.
+- See WHATS_NEW and WHATS_NEW_DM for more information.
 
 * Wed Aug 11 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.13-1
 - Update to upstream version 2.03.13.
