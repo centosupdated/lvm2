@@ -68,7 +68,7 @@ Version: 2.03.14
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 2%{?dist}%{?rel_suffix}
+Release: 3%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -78,10 +78,31 @@ Source0: lvm2-%{shortcommit}.tgz
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 %endif
-Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-test-skip-problematic-tests.patch
-Patch3: 0001-Revert-new-udev-autoactivation.patch
-Patch4: 0002-Revert-pvscan-only-add-device-args-to-dev-cache.patch
+Patch1: lvm2-test-skip-problematic-tests.patch
+Patch2: 0001-Revert-new-udev-autoactivation.patch
+Patch3: 0002-Revert-pvscan-only-add-device-args-to-dev-cache.patch
+Patch4: 0003-pvscan-fix-messages-from-coverity-changes.patch
+Patch5: 0004-vgimportdevices-skip-lvmlockd-locking.patch
+Patch6: 0005-hints-remove-the-cmd-hints-list.patch
+Patch7: 0006-filter-sysfs-skip-when-device-id-is-set.patch
+Patch8: 0007-lvmdevices-increase-open-file-limit.patch
+Patch9: 0008-filter-sysfs-support-old-kernels-without-sys-dev-blo.patch
+Patch10: 0009-device_id-match-different-dm-device-names.patch
+Patch11: 0010-device_id-fix-search-on-filtered-device.patch
+Patch12: 0011-device_id-searched_devnames-improvements.patch
+Patch13: 0012-tests-pv-ext-flags-work-with-devices-file.patch
+Patch14: 0013-display-ignore-reportformat.patch
+Patch15: 0014-fix-spelling-of-pruning.patch
+Patch16: 0015-man-lvmautoactivation.patch
+#Patch17: 0016-spec-Add-lvmautoactivation-man-page.patch
+Patch18: 0017-tests-devicesfile-devname.sh-drop-mdadm-chunk.patch
+Patch19: 0018-devices-file-don-t-write-in-test-mode.patch
+Patch20: 0019-print-warning-about-unrecognized-journal-option-valu.patch
+Patch21: 0020-device_id-handle-wwid-with-spaces-or-control-charact.patch
+Patch22: 0021-man-add-section-about-static-autoactivation.patch
+Patch23: 0022-lvcreate-include-recent-options.patch
+Patch24: 0023-man-lvmautoactivation-replace-systemctl-with-journal.patch
+Patch25: 0024-make-generate.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -146,6 +167,27 @@ or more physical volumes and creating one or more logical volumes
 %patch2 -p1 -b .backup2
 %patch3 -p1 -b .backup3
 %patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
+%patch15 -p1 -b .backup15
+%patch16 -p1 -b .backup16
+#%%patch17 -p1 -b .backup17
+%patch18 -p1 -b .backup18
+%patch19 -p1 -b .backup19
+%patch20 -p1 -b .backup20
+%patch21 -p1 -b .backup21
+%patch22 -p1 -b .backup22
+%patch23 -p1 -b .backup23
+%patch24 -p1 -b .backup24
+%patch25 -p1 -b .backup25
 
 %build
 %global _default_pid_dir /run
@@ -321,6 +363,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/vgscan
 %{_sbindir}/vgsplit
 %{_mandir}/man5/lvm.conf.5.gz
+%{_mandir}/man7/lvmautoactivation.7.gz
 %{_mandir}/man7/lvmcache.7.gz
 %{_mandir}/man7/lvmraid.7.gz
 %{_mandir}/man7/lvmreport.7.gz
@@ -763,6 +806,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Jan 04 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
+- Fix devices file and autoactivation related issues.
+
 * Fri Dec 17 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-2
 - Revert autoactivation changes.
 
