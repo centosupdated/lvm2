@@ -53,11 +53,13 @@ Name: lvm2
 Epoch: %{rhel}
 %endif
 Version: 2.03.14
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv2
 URL: http://sourceware.org/lvm2
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
-Patch1: lvm2-set-default-preferred_names.patch
+Patch1: 0001-print-warning-about-unrecognized-journal-option-valu.patch
+Patch2: 0002-lvcreate-include-recent-options.patch
+Patch3: 0003-device_id-handle-wwid-with-spaces-or-control-charact.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -115,6 +117,8 @@ or more physical volumes and creating one or more logical volumes
 %prep
 %setup -q -n LVM2.%{version}
 %patch1 -p1 -b .backup1
+%patch2 -p1 -b .backup2
+%patch3 -p1 -b .backup3
 
 %build
 %global _default_pid_dir /run
@@ -686,6 +690,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Fri Nov 19 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
+- Fix gating tests.
+
 * Thu Nov 18 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-2
 - Change use_devices_file default back to 1.
 
