@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.181
+%global device_mapper_version 1.02.183
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -44,22 +44,35 @@
     %global configure_cluster --with-cluster=internal
 %endif
 
+%global from_snapshot 1
+%if 0%{?from_snapshot}
+%global commit 4a1f6173d29a7d7ecab14a9313000aa5f81170d0
+%global shortcommit %(c=%{commit}; echo ${c:0:7})
+%endif
+#%%global rel_suffix .test
+
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
-
 Summary: Userland logical volume management tools
 Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
 Version: 2.03.14
-Release: 3%{?dist}
+%if 0%{?from_snapshot}
+#Release: 0.1.20211115git%{shortcommit}%{?dist}%{?rel_suffix}
+Release: 4%{?dist}
+%else
+Release: 1%{?dist}
+%endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
+%if 0%{?from_snapshot}
+Source0: lvm2-%{shortcommit}.tgz
+%else
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
-Patch1: 0001-print-warning-about-unrecognized-journal-option-valu.patch
-Patch2: 0002-lvcreate-include-recent-options.patch
-Patch3: 0003-device_id-handle-wwid-with-spaces-or-control-charact.patch
+%endif
+Patch1: 0001-devices-file-do-not-clear-PVID-of-unread-devices.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -115,10 +128,12 @@ or more physical volumes and creating one or more logical volumes
 (kind of logical partitions) in volume groups.
 
 %prep
+%if 0%{?from_snapshot}
+%setup -q -n lvm2-%{commit}
+%else
 %setup -q -n LVM2.%{version}
+%endif
 %patch1 -p1 -b .backup1
-%patch2 -p1 -b .backup2
-%patch3 -p1 -b .backup3
 
 %build
 %global _default_pid_dir /run
@@ -297,6 +312,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/vgscan
 %{_sbindir}/vgsplit
 %{_mandir}/man5/lvm.conf.5.gz
+%{_mandir}/man7/lvmautoactivation.7.gz
 %{_mandir}/man7/lvmcache.7.gz
 %{_mandir}/man7/lvmraid.7.gz
 %{_mandir}/man7/lvmreport.7.gz
@@ -310,7 +326,6 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_mandir}/man8/lvdisplay.8.gz
 %{_mandir}/man8/lvextend.8.gz
 %{_mandir}/man8/lvm.8.gz
-%{_mandir}/man8/lvm2-activation-generator.8.gz
 %{_mandir}/man8/lvm-config.8.gz
 %{_mandir}/man8/lvmconfig.8.gz
 %{_mandir}/man8/lvmdevices.8.gz
@@ -386,7 +401,6 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_unitdir}/blk-availability.service
 %{_unitdir}/lvm2-monitor.service
 #%%{_unitdir}/lvm-vgchange@.service # vgchange is now part of udev rule
-%attr(555, -, -) %{_prefix}/lib/systemd/system-generators/lvm2-activation-generator
 %if %{enable_lvmpolld}
 %{_unitdir}/lvm2-lvmpolld.socket
 %{_unitdir}/lvm2-lvmpolld.service
@@ -690,6 +704,11 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Feb 15 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-4
+- Remove service based autoactivation.
+- New lvmautoactivation(7) man page.
+- Fix missing PVIDs for multipath devices in system.devices file.
+
 * Fri Nov 19 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
 - Fix gating tests.
 
