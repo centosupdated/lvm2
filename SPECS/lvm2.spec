@@ -59,7 +59,7 @@ Version: 2.03.12
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 10%{?dist}%{?rel_suffix}
+Release: 11%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -116,6 +116,8 @@ Patch32: lvm2-2_03_14-tests-check-lvm2-parses-vdo-statistics.patch
 Patch33: lvm2-2_03_14-vdo-lvm_import_vdo-script-needs-to-continue-when-vgn.patch
 Patch34: lvm2-2_03_14-vdo-man-page-updates.patch
 Patch35: lvm2-2_03_14-vdo-prompt-with-no-return-failure.patch
+# BZ 2040514:
+Patch36: lvm2-2_03_14-lvchange-fix-lvchange-refresh-failed-for-dm-suspend-.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -211,6 +213,7 @@ or more physical volumes and creating one or more logical volumes
 %patch33 -p1 -b .backup33
 %patch34 -p1 -b .backup34
 %patch35 -p1 -b .backup35
+%patch36 -p1 -b .backup36
 
 %build
 %global _default_pid_dir /run
@@ -839,6 +842,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Wed Feb 16 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.12-11
+- Fix multiple concurrent LV refreshes failures.
+
 * Mon Sep 20 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-10
 - Fix incorrect memory free.
 
