@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.177
+%global device_mapper_version 1.02.181
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -41,6 +41,15 @@
   %endif
 %endif
 
+%if %{enable_cluster}
+  %global configure_cluster --with-cluster=internal
+  %if %{enable_cmirror}
+    %global configure_cmirror --enable-cmirrord
+  %endif
+%else
+    %global configure_cluster --with-cluster=internal
+%endif
+
 %global from_snapshot 0
 %if 0%{?from_snapshot}
 %global commit 4dc5d4ac7e7a9457ccc46ff04796b347e58bf4da
@@ -55,11 +64,11 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.12
+Version: 2.03.14
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 11%{?dist}%{?rel_suffix}
+Release: 3%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -69,55 +78,31 @@ Source0: lvm2-%{shortcommit}.tgz
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 Patch0: lvm2-rhel8.patch
 %endif
-Patch1: lvm2-set-default-preferred_names.patch
-Patch2: lvm2-test-skip-problematic-tests.patch
-# BZ 1961890
-Patch3: lvm2-2_03_13-vdo-fix-preload-of-kvdo.patch
-# BZ 1964622:
-Patch4: lvm2-2_03_13-lvremove-fix-removing-thin-pool-with-writecache-on-d.patch
-# BZ 1957898:
-Patch5: lvm2-2_03_13-enable-command-syntax-for-thin-and-writecache.patch
-# BZ 1872903:
-Patch6: lvm2-2_03_13-writecache-fix-lv_on_pmem.patch
-Patch7: lvm2-2_03_13-writecache-don-t-pvmove-device-used-by-writecache.patch
-# BZ 1957898:
-Patch8: lvm2-2_03_13-lvconvert-allow-writecache-with-other-thinpool-comma.patch
-# BZ 1922312:
-Patch9: lvm2-2_03_13-devices-don-t-use-deleted-loop-backing-file-for-devi.patch
-Patch10: lvm2-2_03_13-lvmdevices-add-deviceidtype-option.patch
-# BZ 1974901:
-Patch11: lvm2-2_03_13-device_id-handle-scsi_debug-wwid.patch
-# BZ 1930261:
-Patch12: lvm2-2_03_13-lvconvert-fix-vdo-virtual-size-when-specified.patch
-Patch13: lvm2-2_03_13-vdo-rename-variable-vdo_pool_zero.patch
-Patch14: lvm2-2_03_13-vdo-support-vdo_pool_header_size.patch
-Patch15: lvm2-2_03_13-vdo-add-vdoimport-support.patch
-Patch16: lvm2-2_03_13-man-vdoimport-page.patch
-Patch17: lvm2-make-generate.patch
-# BZ 1967744: 
-Patch18: lvm2-2_03_13-thin-fix-component-detection-of-external-origin.patch
-# BZ 1899263:
-Patch19: lvm2-2_03_13-vgremove-remove-forgotten-pmspare.patch
-Patch20: lvm2-2_03_13-vgsplit-add-support-for-option-poolmetadataspare.patch
-Patch21: lvm2-2_03_13-test.patch
-Patch22: lvm2-2_03_13-vgmerge-remove-one-of-merge-pmspare-LVs.patch
-Patch23: lvm2-2_03_13-vgmerge-support-option-poolmetadataspare.patch
-Patch24: lvm2-2_03_13-tests-extend-vgmerge-testing.patch
-# BZ 1986930:
-Patch25: lvm2-2_03_14-vdo-Rename-vdoimport-to-lvm_import_vdo.patch
-# BZs #1930261 #1986885 #1986915 #1988504 #1989650 #1996227:
-Patch26: lvm2-2_03_14-vdo-fixes.patch
-Patch27: lvm2-2_03_14-vdo-lvm_import_vdo-fix-max_discard-size.patch
-Patch28: lvm2-2_03_14-vdo-better-message-for-missing-device.patch
-Patch29: lvm2-2_03_14-vdo-more-lvm_import_vdo-fixes.patch
-Patch30: lvm2-2_03_14-vdo-fix-conversion-of-large-virtual-sizes.patch
-Patch31: lvm2-2_03_14-vdo-read-new-sysfs-path.patch
-Patch32: lvm2-2_03_14-tests-check-lvm2-parses-vdo-statistics.patch
-Patch33: lvm2-2_03_14-vdo-lvm_import_vdo-script-needs-to-continue-when-vgn.patch
-Patch34: lvm2-2_03_14-vdo-man-page-updates.patch
-Patch35: lvm2-2_03_14-vdo-prompt-with-no-return-failure.patch
-# BZ 2040514:
-Patch36: lvm2-2_03_14-lvchange-fix-lvchange-refresh-failed-for-dm-suspend-.patch
+Patch1: lvm2-test-skip-problematic-tests.patch
+Patch2: 0001-Revert-new-udev-autoactivation.patch
+Patch3: 0002-Revert-pvscan-only-add-device-args-to-dev-cache.patch
+Patch4: 0003-pvscan-fix-messages-from-coverity-changes.patch
+Patch5: 0004-vgimportdevices-skip-lvmlockd-locking.patch
+Patch6: 0005-hints-remove-the-cmd-hints-list.patch
+Patch7: 0006-filter-sysfs-skip-when-device-id-is-set.patch
+Patch8: 0007-lvmdevices-increase-open-file-limit.patch
+Patch9: 0008-filter-sysfs-support-old-kernels-without-sys-dev-blo.patch
+Patch10: 0009-device_id-match-different-dm-device-names.patch
+Patch11: 0010-device_id-fix-search-on-filtered-device.patch
+Patch12: 0011-device_id-searched_devnames-improvements.patch
+Patch13: 0012-tests-pv-ext-flags-work-with-devices-file.patch
+Patch14: 0013-display-ignore-reportformat.patch
+Patch15: 0014-fix-spelling-of-pruning.patch
+Patch16: 0015-man-lvmautoactivation.patch
+#Patch17: 0016-spec-Add-lvmautoactivation-man-page.patch
+Patch18: 0017-tests-devicesfile-devname.sh-drop-mdadm-chunk.patch
+Patch19: 0018-devices-file-don-t-write-in-test-mode.patch
+Patch20: 0019-print-warning-about-unrecognized-journal-option-valu.patch
+Patch21: 0020-device_id-handle-wwid-with-spaces-or-control-charact.patch
+Patch22: 0021-man-add-section-about-static-autoactivation.patch
+Patch23: 0022-lvcreate-include-recent-options.patch
+Patch24: 0023-man-lvmautoactivation-replace-systemctl-with-journal.patch
+Patch25: 0024-make-generate.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -194,7 +179,7 @@ or more physical volumes and creating one or more logical volumes
 %patch14 -p1 -b .backup14
 %patch15 -p1 -b .backup15
 %patch16 -p1 -b .backup16
-%patch17 -p1 -b .backup17
+#%%patch17 -p1 -b .backup17
 %patch18 -p1 -b .backup18
 %patch19 -p1 -b .backup19
 %patch20 -p1 -b .backup20
@@ -203,17 +188,6 @@ or more physical volumes and creating one or more logical volumes
 %patch23 -p1 -b .backup23
 %patch24 -p1 -b .backup24
 %patch25 -p1 -b .backup25
-%patch26 -p1 -b .backup26
-%patch27 -p1 -b .backup27
-%patch28 -p1 -b .backup28
-%patch29 -p1 -b .backup29
-%patch30 -p1 -b .backup30
-%patch31 -p1 -b .backup31
-%patch32 -p1 -b .backup32
-%patch33 -p1 -b .backup33
-%patch34 -p1 -b .backup34
-%patch35 -p1 -b .backup35
-%patch36 -p1 -b .backup36
 
 %build
 %global _default_pid_dir /run
@@ -223,17 +197,7 @@ or more physical volumes and creating one or more logical volumes
 
 %global _udevdir %{_prefix}/lib/udev/rules.d
 
-# FIXME: Dropped in rhel9, do we need to keep this for "compatibility"?
-%if %{enable_cluster}
-  %global configure_cluster --with-cluster=internal
-  %if %{enable_cmirror}
-    %global configure_cmirror --enable-cmirrord
-  %endif
-%else
-    %global configure_cluster --with-cluster=internal
-%endif
-
-%configure\
+%configure \
   --with-default-dm-run-dir=%{_default_dm_run_dir} \
   --with-default-run-dir=%{_default_run_dir} \
   --with-default-pid-dir=%{_default_pid_dir} \
@@ -280,7 +244,6 @@ or more physical volumes and creating one or more logical volumes
 %if %{enable_vdo}
   --with-vdo=internal --with-vdo-format=%{_bindir}/vdoformat \
 %endif
-  %{?configure_integrity} \
 %if %{enable_integrity}
   --with-integrity=internal \
 %endif
@@ -400,6 +363,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/vgscan
 %{_sbindir}/vgsplit
 %{_mandir}/man5/lvm.conf.5.gz
+%{_mandir}/man7/lvmautoactivation.7.gz
 %{_mandir}/man7/lvmcache.7.gz
 %{_mandir}/man7/lvmraid.7.gz
 %{_mandir}/man7/lvmreport.7.gz
@@ -842,8 +806,15 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
-* Wed Feb 16 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.12-11
-- Fix multiple concurrent LV refreshes failures.
+* Tue Jan 04 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
+- Fix devices file and autoactivation related issues.
+
+* Fri Dec 17 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-2
+- Revert autoactivation changes.
+
+* Wed Oct 20 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.14-1
+- Update to upstream version 2.03.14.
+- See WHATS_NEW for list of changes.
 
 * Mon Sep 20 2021 Marian Csontos <mcsontos@redhat.com> - 2.03.12-10
 - Fix incorrect memory free.
