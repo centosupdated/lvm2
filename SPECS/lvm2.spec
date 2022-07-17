@@ -55,7 +55,7 @@
 %global commit 4dc5d4ac7e7a9457ccc46ff04796b347e58bf4da
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %endif
-#%%global rel_suffix .test
+%global rel_suffix .2
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
@@ -103,6 +103,9 @@ Patch22: 0021-man-add-section-about-static-autoactivation.patch
 Patch23: 0022-lvcreate-include-recent-options.patch
 Patch24: 0023-man-lvmautoactivation-replace-systemctl-with-journal.patch
 Patch25: 0024-make-generate.patch
+# BZ 2100133:
+Patch26: 0025-filter-mpath-use-multipath-blacklist.patch
+Patch27: 0026-filter-mpath-handle-other-wwid-types-in-blacklist.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -188,6 +191,8 @@ or more physical volumes and creating one or more logical volumes
 %patch23 -p1 -b .backup23
 %patch24 -p1 -b .backup24
 %patch25 -p1 -b .backup25
+%patch26 -p1 -b .backup26
+%patch27 -p1 -b .backup27
 
 %build
 %global _default_pid_dir /run
@@ -806,6 +811,12 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Tue Jul 12 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3.el8_6.2
+- Fix packaging.
+
+* Tue Jun 28 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3.el8_6.1
+- Fix filter not respecting blacklisted multipath devices.
+
 * Tue Jan 04 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
 - Fix devices file and autoactivation related issues.
 
