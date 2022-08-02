@@ -1,7 +1,7 @@
 From f73be4480a5dd104a77e3ef84d7dcc80b834e593 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Tue, 2 Nov 2021 15:42:26 -0500
-Subject: [PATCH 06/23] filter-sysfs: skip when device id is set
+Subject: [PATCH 06/54] filter-sysfs: skip when device id is set
 
 When a device id is set for a device, using an idtype other
 than devname, it means that sysfs has been used with the device
@@ -418,5 +418,5 @@ index 32ac324dd..672211057 100644
  }
  
 -- 
-2.31.1
+2.34.3
 

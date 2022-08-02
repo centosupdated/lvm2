@@ -1,7 +1,7 @@
 From 5533cd7bf4c1edc5d8fb0e95d2f83b2b2d446339 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Tue, 16 Nov 2021 09:29:24 -0600
-Subject: [PATCH 10/23] device_id: fix search on filtered device
+Subject: [PATCH 10/54] device_id: fix search on filtered device
 
 When devnames are used as device ids and devnames change,
 then new devices need to be located for the PVs.  If the old
@@ -130,5 +130,5 @@ index f95be52b1..a99fe3e9a 100644
 +
  vgremove -ff $vg1
 -- 
-2.31.1
+2.34.3
 

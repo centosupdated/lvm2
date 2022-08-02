@@ -1,7 +1,7 @@
 From 4b26fb3543049f3d179b620ff937c44e922ada58 Mon Sep 17 00:00:00 2001
 From: Marian Csontos <mcsontos@redhat.com>
 Date: Tue, 4 Jan 2022 17:15:56 +0100
-Subject: [PATCH] make: generate
+Subject: [PATCH 24/54] make: generate
 
 ---
  man/lvdisplay.8_pregen | 12 --------
@@ -192,5 +192,5 @@ index 9c694921d..0a12b3c39 100644
  .br
  Select objects for processing and reporting based on specified criteria.
 -- 
-2.31.1
+2.34.3
 

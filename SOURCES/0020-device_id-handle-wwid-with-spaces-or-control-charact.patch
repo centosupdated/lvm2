@@ -1,7 +1,7 @@
 From 357a807e81bbd1430b045eb2601a64b17d588400 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Thu, 2 Dec 2021 13:30:36 -0600
-Subject: [PATCH 20/23] device_id: handle wwid with spaces or control
+Subject: [PATCH 20/54] device_id: handle wwid with spaces or control
  characters
 
 non-standard wwid can be reported from sysfs with spaces/etc.
@@ -46,5 +46,5 @@ index 4c2b5a3dd..0621bc858 100644
  		goto_bad;
  
 -- 
-2.31.1
+2.34.3
 

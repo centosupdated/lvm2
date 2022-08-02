@@ -1,7 +1,7 @@
 From 2091305b796d5552fd991c527a0359a0b4d8fde0 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Mon, 20 Dec 2021 13:38:23 -0600
-Subject: [PATCH 02/23] Revert "pvscan: only add device args to dev cache"
+Subject: [PATCH 02/54] Revert "pvscan: only add device args to dev cache"
 
 This reverts commit 33e47182f773c1a902b533580b63a803906de55d.
 ---
@@ -446,5 +446,5 @@ index 95d593d57..8e2611361 100644
  	if (cmd->enable_devices_file && device_ids_use_devname(cmd)) {
  		relax_deviceid_filter = 1;
 -- 
-2.31.1
+2.34.3
 

@@ -1,7 +1,7 @@
 From 459d931a9bfe4c9adcbbf2e76fdf35fda5b13c61 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Fri, 12 Nov 2021 16:42:51 -0600
-Subject: [PATCH 09/23] device_id: match different dm device names
+Subject: [PATCH 09/54] device_id: match different dm device names
 
 If a devices file entry for a dm device is using the devname
 for the device id, then recognize different dm names as matching.
@@ -151,5 +151,5 @@ index eb06109ff..dea739fc4 100644
  	return 0;
  }
 -- 
-2.31.1
+2.34.3
 

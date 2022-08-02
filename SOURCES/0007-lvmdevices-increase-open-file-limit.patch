@@ -1,7 +1,7 @@
 From f732f3d53faee3732d0f4a666c378709e6c2f5e9 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Fri, 29 Oct 2021 14:49:36 -0500
-Subject: [PATCH 07/23] lvmdevices: increase open file limit
+Subject: [PATCH 07/54] lvmdevices: increase open file limit
 
 ---
  lib/label/label.c  | 4 ++--
@@ -57,5 +57,5 @@ index 8d9634848..3f104f7de 100644
  	device_ids_match(cmd);
  
 -- 
-2.31.1
+2.34.3
 
