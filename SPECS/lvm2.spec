@@ -68,7 +68,7 @@ Version: 2.03.14
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 5%{?dist}%{?rel_suffix}
+Release: 6%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -136,6 +136,8 @@ Patch55: 0054-build-Fix-make-rpm-with-VERSION_DM-without-dash.patch
 Patch56: 0055-make-generate.patch
 # BZ 2090949:
 Patch57: 0056-exit-with-error-when-devicesfile-name-doesn-t-exist.patch
+# BZ 2111137:
+Patch58: 0057-apply-multipath_component_detection-0-to-duplicate-P.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -253,6 +255,7 @@ or more physical volumes and creating one or more logical volumes
 %patch55 -p1 -b .backup55
 %patch56 -p1 -b .backup56
 %patch57 -p1 -b .backup57
+%patch58 -p1 -b .backup58
 
 %build
 %global _default_pid_dir /run
@@ -871,6 +874,9 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Fri Jul 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-6
+- Fix effect of setting multipath_component_detection to 0.
+
 * Thu Jul 14 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-5
 - Exit with error when --devicesfile used does not exist.
 
