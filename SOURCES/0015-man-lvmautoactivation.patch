@@ -1,7 +1,7 @@
 From 25dbe3dd825a629ff7f67cb43342cc345071d3f7 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Wed, 24 Nov 2021 16:03:39 -0600
-Subject: [PATCH 15/23] man: lvmautoactivation
+Subject: [PATCH 15/54] man: lvmautoactivation
 
 new topical man page describing autoactivation
 ---
@@ -412,5 +412,5 @@ index b20b987da..4c5929955 100644
 +.BR lvmautoactivation (7)
 +for more information about how pvscan is used for autoactivation.
 -- 
-2.31.1
+2.34.3
 

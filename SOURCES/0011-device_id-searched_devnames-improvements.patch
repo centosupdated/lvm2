@@ -1,7 +1,7 @@
 From 39adf3e513ac7b1cbbbf0189f973573ade3c8939 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Tue, 16 Nov 2021 11:26:41 -0600
-Subject: [PATCH 11/23] device_id: searched_devnames improvements
+Subject: [PATCH 11/54] device_id: searched_devnames improvements
 
 Remove the searched_devnames file in a couple more places:
 . When hints need refreshing it's possible that a missing
@@ -98,5 +98,5 @@ index e444a0c82..3ce9634f2 100644
  			return 0;
  
 -- 
-2.31.1
+2.34.3
 
