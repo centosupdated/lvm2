@@ -1,7 +1,7 @@
 From 604fd528fb4f00a9f77e084a1b22eff2aeef0259 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Thu, 2 Dec 2021 12:40:52 -0600
-Subject: [PATCH 19/23] print warning about unrecognized journal option value
+Subject: [PATCH 19/54] print warning about unrecognized journal option value
 
 ---
  lib/log/log.c | 1 +
@@ -20,5 +20,5 @@ index 7b4d537b3..5771a1d01 100644
  }
  
 -- 
-2.31.1
+2.34.3
 

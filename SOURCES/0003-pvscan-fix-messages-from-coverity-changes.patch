@@ -1,7 +1,7 @@
 From a5a2d5fa1ec47a5a548db4cf435dc84de7ce7c31 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Wed, 20 Oct 2021 16:12:41 -0500
-Subject: [PATCH 03/23] pvscan: fix messages from coverity changes
+Subject: [PATCH 03/54] pvscan: fix messages from coverity changes
 
 ---
  tools/pvscan.c | 4 ++--
@@ -30,5 +30,5 @@ index 8e2611361..f60c4a2ca 100644
  			continue;
  		}
 -- 
-2.31.1
+2.34.3
 

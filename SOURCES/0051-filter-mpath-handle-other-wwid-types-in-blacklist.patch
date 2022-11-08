@@ -1,20 +1,18 @@
-From 1f3ce86bf26bc7173dfde516ab1ace71e0c8074b Mon Sep 17 00:00:00 2001
+From 25abb5730f4d8f79df69f0817881ffb9eed195a9 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Mon, 6 Jun 2022 11:39:02 -0500
-Subject: [PATCH 2/2] filter-mpath: handle other wwid types in blacklist
+Subject: [PATCH 51/54] filter-mpath: handle other wwid types in blacklist
 
 Fixes commit 494372b4eed0c8f6040e3357939eb7511ac25745
   "filter-mpath: use multipath blacklist"
 to handle wwids with initial type digits 1 and 2 used
 for t10 and eui ids.  Originally recognized type 3 naa.
-
-(cherry picked from commit 25abb5730f4d8f79df69f0817881ffb9eed195a9)
 ---
  lib/device/dev-mpath.c | 11 ++++++-----
  1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/lib/device/dev-mpath.c b/lib/device/dev-mpath.c
-index 580ab31a5..3d0626fe3 100644
+index 6eed03c5b..7abbfb289 100644
 --- a/lib/device/dev-mpath.c
 +++ b/lib/device/dev-mpath.c
 @@ -54,7 +54,7 @@ static void _read_blacklist_file(const char *path)

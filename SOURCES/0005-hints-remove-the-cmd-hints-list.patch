@@ -1,7 +1,7 @@
 From 00ebabfe6e1ebfceffcef335d44a6156a1c15418 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Mon, 1 Nov 2021 16:01:09 -0500
-Subject: [PATCH 05/23] hints: remove the cmd hints list
+Subject: [PATCH 05/54] hints: remove the cmd hints list
 
 which is no longer used after commit
 "toollib: remove all devices list from process_each_pv"
@@ -91,5 +91,5 @@ index 3cd912270..479a5037a 100644
  	 * Check if the devices_file content is up to date and
  	 * if not update it.
 -- 
-2.31.1
+2.34.3
 

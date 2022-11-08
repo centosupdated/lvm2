@@ -1,7 +1,7 @@
 From 7631c5b826b5a3eddfcd22db9b80574b249794c1 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Mon, 6 Dec 2021 13:20:32 -0600
-Subject: [PATCH 21/23] man: add section about static autoactivation
+Subject: [PATCH 21/54] man: add section about static autoactivation
 
 ---
  man/lvmautoactivation.7_main | 48 ++++++++++++++++++++++++++++++------
@@ -92,5 +92,5 @@ index 87c15a3d1..bf885991d 100644
  .P
  VG "vg" contains two PVs:
 -- 
-2.31.1
+2.34.3
 

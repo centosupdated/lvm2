@@ -55,7 +55,7 @@
 %global commit 4dc5d4ac7e7a9457ccc46ff04796b347e58bf4da
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %endif
-%global rel_suffix .2
+#%%global rel_suffix .test
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
@@ -68,7 +68,7 @@ Version: 2.03.14
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 3%{?dist}%{?rel_suffix}
+Release: 6%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -103,9 +103,41 @@ Patch22: 0021-man-add-section-about-static-autoactivation.patch
 Patch23: 0022-lvcreate-include-recent-options.patch
 Patch24: 0023-man-lvmautoactivation-replace-systemctl-with-journal.patch
 Patch25: 0024-make-generate.patch
-# BZ 2100133:
-Patch26: 0025-filter-mpath-use-multipath-blacklist.patch
-Patch27: 0026-filter-mpath-handle-other-wwid-types-in-blacklist.patch
+Patch26: 0025-pvcreate-overwrite-partition-header-with-f.patch
+Patch27: 0026-lvmdevices-check-error-exit-if-update-is-needed.patch
+Patch28: 0027-Revert-pvcreate-overwrite-partition-header-with-f.patch
+Patch29: 0028-devices-exclude-multipath-components-based-on-matchi.patch
+Patch30: 0029-devices-exclude-md-components-when-duplicate-pvs-are.patch
+Patch31: 0030-lvmdevices-fix-checks-when-adding-entries.patch
+Patch32: 0031-lvmdevices-make-deldev-work-for-missing-device.patch
+Patch33: 0032-devices-file-do-not-clear-PVID-of-unread-devices.patch
+Patch34: 0033-man-lvmcache-mention-writecache-memory-usage.patch
+Patch35: 0034-writecache-display-block-size-from-lvs.patch
+Patch36: 0035-devices-simplify-dev_cache_get_by_devt.patch
+Patch37: 0036-devices-drop-incorrect-paths-from-aliases-list.patch
+Patch38: 0037-devices-initial-use-of-existing-option.patch
+Patch39: 0038-devices-fix-dev_name-assumptions.patch
+Patch40: 0039-devices-use-dev-cache-aliases-handling-from-label-sc.patch
+Patch41: 0040-writecache-check-memory-usage.patch
+Patch42: 0041-change-messages-about-filtered-devices.patch
+Patch43: 0042-vgimportdevices-fix-incorrect-deviceidtype-usage.patch
+Patch44: 0043-lvmlockd-return-error-from-vgcreate-init_vg_sanlock.patch
+Patch45: 0044-devices-file-remove-extraneous-unlock-in-vgchange-u.patch
+Patch46: 0045-filter-mpath-use-multipath-blacklist.patch
+Patch47: 0046-improve-description-of-devices-option.patch
+Patch48: 0047-vdo-support-vdosettings.patch
+Patch49: 0048-toollib-fix-segfault-when-handling-selection-with-hi.patch
+Patch50: 0049-devices-file-move-clean-up-after-command-is-run.patch
+Patch51: 0050-devices-file-fail-if-devicesfile-filename-doesn-t-ex.patch
+Patch52: 0051-filter-mpath-handle-other-wwid-types-in-blacklist.patch
+Patch53: 0052-vdo-fix-conversion-of-vdo_slab_size_mb.patch
+Patch54: 0053-filter-mpath-get-wwids-from-sysfs-vpd_pg83.patch
+Patch55: 0054-build-Fix-make-rpm-with-VERSION_DM-without-dash.patch
+Patch56: 0055-make-generate.patch
+# BZ 2090949:
+Patch57: 0056-exit-with-error-when-devicesfile-name-doesn-t-exist.patch
+# BZ 2111137:
+Patch58: 0057-apply-multipath_component_detection-0-to-duplicate-P.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -193,6 +225,37 @@ or more physical volumes and creating one or more logical volumes
 %patch25 -p1 -b .backup25
 %patch26 -p1 -b .backup26
 %patch27 -p1 -b .backup27
+%patch28 -p1 -b .backup28
+%patch29 -p1 -b .backup29
+%patch30 -p1 -b .backup30
+%patch31 -p1 -b .backup31
+%patch32 -p1 -b .backup32
+%patch33 -p1 -b .backup33
+%patch34 -p1 -b .backup34
+%patch35 -p1 -b .backup35
+%patch36 -p1 -b .backup36
+%patch37 -p1 -b .backup37
+%patch38 -p1 -b .backup38
+%patch39 -p1 -b .backup39
+%patch40 -p1 -b .backup40
+%patch41 -p1 -b .backup41
+%patch42 -p1 -b .backup42
+%patch43 -p1 -b .backup43
+%patch44 -p1 -b .backup44
+%patch45 -p1 -b .backup45
+%patch46 -p1 -b .backup46
+%patch47 -p1 -b .backup47
+%patch48 -p1 -b .backup48
+%patch49 -p1 -b .backup49
+%patch50 -p1 -b .backup50
+%patch51 -p1 -b .backup51
+%patch52 -p1 -b .backup52
+%patch53 -p1 -b .backup53
+%patch54 -p1 -b .backup54
+%patch55 -p1 -b .backup55
+%patch56 -p1 -b .backup56
+%patch57 -p1 -b .backup57
+%patch58 -p1 -b .backup58
 
 %build
 %global _default_pid_dir /run
@@ -811,11 +874,14 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
-* Tue Jul 12 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3.el8_6.2
-- Fix packaging.
+* Fri Jul 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-6
+- Fix effect of setting multipath_component_detection to 0.
 
-* Tue Jun 28 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3.el8_6.1
-- Fix filter not respecting blacklisted multipath devices.
+* Thu Jul 14 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-5
+- Exit with error when --devicesfile used does not exist.
+
+* Wed Jun 15 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-4
+- Additional important fixes from upstream up to commit 3b0f9ce.
 
 * Tue Jan 04 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-3
 - Fix devices file and autoactivation related issues.

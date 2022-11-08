@@ -1,7 +1,7 @@
 From 63c4458aaf67d114c677baf657a7e9e43440f349 Mon Sep 17 00:00:00 2001
 From: David Teigland <teigland@redhat.com>
 Date: Mon, 20 Dec 2021 14:22:02 -0600
-Subject: [PATCH 01/23] Revert "new udev autoactivation"
+Subject: [PATCH 01/54] Revert "new udev autoactivation"
 
 This reverts commit 67722b312390cdab29c076c912e14bd739c5c0f6.
 ---
@@ -541,5 +541,5 @@ index e777dda16..e32cba921 100644
  DM_DIR=$(shell $(GREP) "\#define DM_DIR" $(top_srcdir)/libdm/misc/dm-ioctl.h | $(AWK) '{print $$3}')
  
 -- 
-2.31.1
+2.34.3
 
