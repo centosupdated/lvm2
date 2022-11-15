@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.183
+%global device_mapper_version 1.02.185
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -44,7 +44,7 @@
     %global configure_cluster --with-cluster=internal
 %endif
 
-%global from_snapshot 1
+%global from_snapshot 0
 %if 0%{?from_snapshot}
 %global commit 4a1f6173d29a7d7ecab14a9313000aa5f81170d0
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
@@ -58,12 +58,12 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.14
+Version: 2.03.16
 %if 0%{?from_snapshot}
 #Release: 0.1.20211115git%{shortcommit}%{?dist}%{?rel_suffix}
 Release: 4%{?dist}
 %else
-Release: 1%{?dist}
+Release: 3%{?dist}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -72,7 +72,25 @@ Source0: lvm2-%{shortcommit}.tgz
 %else
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 %endif
-Patch1: 0001-devices-file-do-not-clear-PVID-of-unread-devices.patch
+Patch1: 0001-devices-file-move-clean-up-after-command-is-run.patch
+Patch2: 0002-devices-file-fail-if-devicesfile-filename-doesn-t-ex.patch
+Patch3: 0003-filter-mpath-handle-other-wwid-types-in-blacklist.patch
+Patch4: 0004-filter-mpath-get-wwids-from-sysfs-vpd_pg83.patch
+Patch5: 0005-pvdisplay-restore-reportformat-option.patch
+Patch6: 0006-exit-with-error-when-devicesfile-name-doesn-t-exist.patch
+Patch7: 0007-make-generate.patch
+# BZ 2109351:
+Patch8: 0008-apply-multipath_component_detection-0-to-duplicate-P.patch
+# BZ 2090391:
+Patch9: 0009-lvmdbusd-Correct-conditional-for-lvm-child-process-r.patch
+Patch10: 0010-lvmdbusd-Simplify-child-process-env.patch
+Patch11: 0011-lvmdbusd-re-work-lvm-shell-main.patch
+Patch12: 0012-lvmdbusd-Add-debug-output-for-which-lvm-binary-is-us.patch
+Patch13: 0013-lvmdbusd-Change-unit-test-vdo-minimum-size.patch
+Patch14: 0014-lvmdbusd-Fix-env-variable-LVM_DBUSD_TEST_MODE.patch
+Patch15: 0015-lvmdbusd-Remove-the-use-of-sub-shell-for-lvm-shell.patch
+Patch16: 0016-lvmdbusd-Job-prop.-Get-GetAll-exec.-immediately.patch
+Patch17: 0017-lvmdbusd-Don-t-require-lvm-prompt-for-shell.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -134,6 +152,22 @@ or more physical volumes and creating one or more logical volumes
 %setup -q -n LVM2.%{version}
 %endif
 %patch1 -p1 -b .backup1
+%patch2 -p1 -b .backup2
+%patch3 -p1 -b .backup3
+%patch4 -p1 -b .backup4
+%patch5 -p1 -b .backup5
+%patch6 -p1 -b .backup6
+%patch7 -p1 -b .backup7
+%patch8 -p1 -b .backup8
+%patch9 -p1 -b .backup9
+%patch10 -p1 -b .backup10
+%patch11 -p1 -b .backup11
+%patch12 -p1 -b .backup12
+%patch13 -p1 -b .backup13
+%patch14 -p1 -b .backup14
+%patch15 -p1 -b .backup15
+%patch16 -p1 -b .backup16
+%patch17 -p1 -b .backup17
 
 %build
 %global _default_pid_dir /run
@@ -704,6 +738,19 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Fri Jul 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.16-3
+- Fix effect of setting multipath_component_detection to 0.
+- Fix lvmdbusd using lvm shell with editline.
+
+* Thu Jul 14 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.16-2
+- Exit with error when --devicesfile used does not exist.
+- Restore --reportformat option in pvdisplay.
+- Improve multipath backlist option handling.
+
+* Wed May 18 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.16-1
+- Update to upstream version 2.03.16.
+- See WHATS_NEW and WHATS_NEW_DM for more information.
+
 * Tue Feb 15 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-4
 - Remove service based autoactivation.
 - New lvmautoactivation(7) man page.
