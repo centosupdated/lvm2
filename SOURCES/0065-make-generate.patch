@@ -1,6 +1,6 @@
-From 13b8c209f39ab018f34b3ccd369590a89fe71a57 Mon Sep 17 00:00:00 2001
+From 71354c39350b482ca8cf0fd9dcaf025b1d55b7d1 Mon Sep 17 00:00:00 2001
 From: Marian Csontos <mcsontos@redhat.com>
-Date: Wed, 15 Jun 2022 19:58:18 +0200
+Date: Thu, 8 Dec 2022 14:32:23 +0100
 Subject: [PATCH] make: generate
 
 ---
@@ -917,5 +917,5 @@ index 065c8b52a..99938a4e3 100644
  .
  .HP
 -- 
-2.34.3
+2.38.1
 
