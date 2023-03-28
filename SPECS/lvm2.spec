@@ -68,7 +68,7 @@ Version: 2.03.14
 %if 0%{?from_snapshot}
 Release: 0.1.20210426git%{shortcommit}%{?dist}%{?rel_suffix}
 %else
-Release: 6%{?dist}%{?rel_suffix}
+Release: 9%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -133,11 +133,28 @@ Patch52: 0051-filter-mpath-handle-other-wwid-types-in-blacklist.patch
 Patch53: 0052-vdo-fix-conversion-of-vdo_slab_size_mb.patch
 Patch54: 0053-filter-mpath-get-wwids-from-sysfs-vpd_pg83.patch
 Patch55: 0054-build-Fix-make-rpm-with-VERSION_DM-without-dash.patch
-Patch56: 0055-make-generate.patch
 # BZ 2090949:
 Patch57: 0056-exit-with-error-when-devicesfile-name-doesn-t-exist.patch
 # BZ 2111137:
 Patch58: 0057-apply-multipath_component_detection-0-to-duplicate-P.patch
+# BZ 2121237:
+Patch59: 0058-devices-file-fix-pvcreate-uuid-matching-pvid-entry-w.patch
+# BZ 2061800:
+Patch60: 0059-lvconvert-correct-test-support-for-vdo-pool.patch
+# BZ 2022135:
+Patch61: 0060-lvmdbusd-Set-LVM_COMMAND_PROFILE-lvmdbusd.patch
+# BZ 2139512:
+Patch62: 0061-vgimportdevices-change-result-when-devices-are-not-a.patch
+Patch63: 0062-vgimportdevices-fix-locking-when-creating-devices-fi.patch
+# BZ 2054032:
+Patch64: 0063-thin-fix-message-processing-on-thin-pool-extension.patch
+# BZ 2108254:
+Patch65: 0064-vdo-fix-vdosettings-parser.patch
+Patch66: 0065-make-generate.patch
+# BZ 2108239:
+Patch67: 0066-vdo-use-single-validator.patch
+Patch68: 0067-vdo-use-defines-also-for-configuration-defines.patch
+Patch69: 0068-vdo-report-supported-range-in-error-path.patch
 
 BuildRequires: gcc
 %if %{enable_testsuite}
@@ -253,9 +270,19 @@ or more physical volumes and creating one or more logical volumes
 %patch53 -p1 -b .backup53
 %patch54 -p1 -b .backup54
 %patch55 -p1 -b .backup55
-%patch56 -p1 -b .backup56
 %patch57 -p1 -b .backup57
 %patch58 -p1 -b .backup58
+%patch59 -p1 -b .backup59
+%patch60 -p1 -b .backup60
+%patch61 -p1 -b .backup61
+%patch62 -p1 -b .backup62
+%patch63 -p1 -b .backup63
+%patch64 -p1 -b .backup64
+%patch65 -p1 -b .backup65
+%patch66 -p1 -b .backup66
+%patch67 -p1 -b .backup67
+%patch68 -p1 -b .backup68
+%patch69 -p1 -b .backup69
 
 %build
 %global _default_pid_dir /run
@@ -874,6 +901,19 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Thu Dec 08 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-9
+- Fix handling of invalid values passed to vdo_block_map_era_length.
+
+* Thu Dec 08 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-8
+- Fix [vdo_]use_compression options.
+- Fix vgimportdevices operating on incomplete VGs fails when nothing to import.
+- Fix message processing on thin-pool extension leaving devices behind.
+
+* Mon Nov 28 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-7
+- Fix lvm crash when recreating PV with UUID of a missing PV.
+- Fix lvconvert --type vdo-pool with --test should not write signature.
+- Use correect profile in lvmdbusd preventing messages in JSON output.
+
 * Fri Jul 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.14-6
 - Fix effect of setting multipath_component_detection to 0.
 
