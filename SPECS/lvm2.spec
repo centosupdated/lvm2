@@ -1,4 +1,4 @@
-%global device_mapper_version 1.02.185
+%global device_mapper_version 1.02.187
 
 %global enable_cache 1
 %global enable_cluster 1
@@ -49,7 +49,7 @@
 %global commit 4a1f6173d29a7d7ecab14a9313000aa5f81170d0
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %endif
-#%%global rel_suffix .test
+#%%global rel_suffix .bz2141837
 
 # Do not reset Release to 1 unless both lvm2 and device-mapper
 # versions are increased together.
@@ -58,12 +58,12 @@ Name: lvm2
 %if 0%{?rhel}
 Epoch: %{rhel}
 %endif
-Version: 2.03.16
+Version: 2.03.17
 %if 0%{?from_snapshot}
 #Release: 0.1.20211115git%{shortcommit}%{?dist}%{?rel_suffix}
-Release: 4%{?dist}
+Release: 4%{?dist}%{?rel_suffix}
 %else
-Release: 3%{?dist}
+Release: 7%{?dist}%{?rel_suffix}
 %endif
 License: GPLv2
 URL: http://sourceware.org/lvm2
@@ -72,25 +72,26 @@ Source0: lvm2-%{shortcommit}.tgz
 %else
 Source0: ftp://sourceware.org/pub/lvm2/releases/LVM2.%{version}.tgz
 %endif
-Patch1: 0001-devices-file-move-clean-up-after-command-is-run.patch
-Patch2: 0002-devices-file-fail-if-devicesfile-filename-doesn-t-ex.patch
-Patch3: 0003-filter-mpath-handle-other-wwid-types-in-blacklist.patch
-Patch4: 0004-filter-mpath-get-wwids-from-sysfs-vpd_pg83.patch
-Patch5: 0005-pvdisplay-restore-reportformat-option.patch
-Patch6: 0006-exit-with-error-when-devicesfile-name-doesn-t-exist.patch
-Patch7: 0007-make-generate.patch
-# BZ 2109351:
-Patch8: 0008-apply-multipath_component_detection-0-to-duplicate-P.patch
-# BZ 2090391:
-Patch9: 0009-lvmdbusd-Correct-conditional-for-lvm-child-process-r.patch
-Patch10: 0010-lvmdbusd-Simplify-child-process-env.patch
-Patch11: 0011-lvmdbusd-re-work-lvm-shell-main.patch
-Patch12: 0012-lvmdbusd-Add-debug-output-for-which-lvm-binary-is-us.patch
-Patch13: 0013-lvmdbusd-Change-unit-test-vdo-minimum-size.patch
-Patch14: 0014-lvmdbusd-Fix-env-variable-LVM_DBUSD_TEST_MODE.patch
-Patch15: 0015-lvmdbusd-Remove-the-use-of-sub-shell-for-lvm-shell.patch
-Patch16: 0016-lvmdbusd-Job-prop.-Get-GetAll-exec.-immediately.patch
-Patch17: 0017-lvmdbusd-Don-t-require-lvm-prompt-for-shell.patch
+# BZ 2150348:
+Patch1: 0001-device_id-fix-segfault-verifying-serial-for-non-pv.patch
+# BZ 2151601:
+Patch2: 0002-lvextend-fix-overprovisioning-check-for-thin-lvs.patch
+# BZ 2157591:
+Patch3: 0003-lvresize-fix-cryptsetup-resize-in-helper.patch
+# BZ 2158619:
+Patch4: 0004-vgimportclone-fix-importing-PV-without-metadata.patch
+# BZ 2164044:
+Patch5: 0005-lvmdbusd-Move-get_error_msg-to-utils.patch
+Patch6: 0006-lvmdbusd-Add-command_log_selection-to-command-line.patch
+# BZ 2162144:
+Patch7: 0007-tests-lvresize-fs-crypt-using-helper-only-for-crypt-.patch
+Patch8: 0008-lvresize-only-resize-crypt-when-fs-resize-is-enabled.patch
+# BZ 2164226:
+Patch9: 0009-lvresize-fail-early-if-mounted-LV-was-renamed.patch
+# BZ 2158628:
+Patch10: 0010-udev-import-previous-results-of-blkid-when-in-suspen.patch
+# BZ 2164226:
+Patch11: 0011-filesystem-use-PATH_MAX-for-linux-paths.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -162,12 +163,6 @@ or more physical volumes and creating one or more logical volumes
 %patch9 -p1 -b .backup9
 %patch10 -p1 -b .backup10
 %patch11 -p1 -b .backup11
-%patch12 -p1 -b .backup12
-%patch13 -p1 -b .backup13
-%patch14 -p1 -b .backup14
-%patch15 -p1 -b .backup15
-%patch16 -p1 -b .backup16
-%patch17 -p1 -b .backup17
 
 %build
 %global _default_pid_dir /run
@@ -232,14 +227,14 @@ or more physical volumes and creating one or more logical volumes
   --enable-editline \
   --disable-readline
 
-%make_build
+V=1 %make_build
 
 %install
-%make_install
-make install_system_dirs DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
-make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
-make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
+V=1 %make_install
+V=1 make install_system_dirs DESTDIR=$RPM_BUILD_ROOT
+V=1 make install_systemd_units DESTDIR=$RPM_BUILD_ROOT
+V=1 make install_systemd_generators DESTDIR=$RPM_BUILD_ROOT
+V=1 make install_tmpfiles_configuration DESTDIR=$RPM_BUILD_ROOT
 %if %{enable_testsuite}
 %make_install -C test
 %endif
@@ -345,6 +340,7 @@ systemctl start lvm2-lvmpolld.socket >/dev/null 2>&1 || :
 %{_sbindir}/vgs
 %{_sbindir}/vgscan
 %{_sbindir}/vgsplit
+%attr(755, -, -) %{_libexecdir}/lvresize_fs_helper
 %{_mandir}/man5/lvm.conf.5.gz
 %{_mandir}/man7/lvmautoactivation.7.gz
 %{_mandir}/man7/lvmcache.7.gz
@@ -738,6 +734,32 @@ An extensive functional testsuite for LVM2.
 %endif
 
 %changelog
+* Thu Feb 16 2023 Marian Csontos <mcsontos@redhat.com> - 2.03.17-7
+- Fix segfault in previous build.
+
+* Thu Feb 09 2023 Marian Csontos <mcsontos@redhat.com> - 2.03.17-6
+- Fix lvresize resizing LUKS device only when resizing FS is enabled.
+- Improve lvresize handling of renamed volumes.
+- Fix random unmount when resizing volume backed by thin pool.
+
+* Fri Jan 27 2023 Marian Csontos <mcsontos@redhat.com> - 2.03.17-5
+- Fix vgimportclone fail if PV has no metadata.
+- Fix lvmdbusd missing stderr for commands not returning JSON.
+
+* Fri Jan 06 2023 Marian Csontos <mcsontos@redhat.com> - 2.03.17-4
+- Fix missing warning on thin pool over provisioning.
+- Fix infinite recursion in lvresize_fs_helper when resizing LUKS device.
+
+* Tue Dec 06 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.17-3
+- Fix segfault during scanning PVs.
+
+* Tue Nov 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.17-2
+- Fix permissions on lvresize_fs_helper.
+
+* Thu Nov 10 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.17-1
+- Update to upstream version 2.03.17.
+- See WHATS_NEW and WHATS_NEW_DM for more information.
+
 * Fri Jul 29 2022 Marian Csontos <mcsontos@redhat.com> - 2.03.16-3
 - Fix effect of setting multipath_component_detection to 0.
 - Fix lvmdbusd using lvm shell with editline.
